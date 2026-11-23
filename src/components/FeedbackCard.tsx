@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { eventLabel, formatDate } from "../lib/format";
 import type { Feedback } from "../lib/types";
-import { SourceBadge } from "../lib/sources";
+import { SourceBadge, SourceIcon, isSource, profileUrl } from "../lib/sources";
 import { Lightbox } from "./Modal";
 import { Stars } from "./Stars";
 
@@ -21,7 +21,20 @@ export function FeedbackCard({ f, footer }: { f: Feedback; footer?: ReactNode })
             {f.name.trim().charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{f.name}</p>
+            <div className="flex min-w-0 items-baseline gap-2">
+              <p className="truncate font-semibold">{f.name}</p>
+              {f.social_handle && f.social_platform && isSource(f.social_platform) && (
+                <a
+                  href={profileUrl(f.social_platform, f.social_handle) ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex min-w-0 items-center gap-1 text-xs text-ink/50 hover:text-ink"
+                >
+                  <SourceIcon source={f.social_platform} className="h-3 w-3 shrink-0" />
+                  <span className="truncate">@{f.social_handle}</span>
+                </a>
+              )}
+            </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               <Stars value={f.rating} />
               <time dateTime={f.created_at} className="text-xs text-stone-500">{formatDate(f.created_at)}</time>

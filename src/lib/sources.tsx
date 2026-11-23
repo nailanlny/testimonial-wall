@@ -77,6 +77,22 @@ export const SOURCE_INFO: Record<Source, { label: string; color: string; icon: R
   },
 };
 
+/** Platform untuk username opsional di testimoni. */
+export const HANDLE_PLATFORMS = ["x", "instagram", "threads", "tiktok"] as const;
+export type HandlePlatform = (typeof HANDLE_PLATFORMS)[number];
+export const HANDLE_RE = /^[A-Za-z0-9._]{1,30}$/;
+
+export function profileUrl(platform: string, handle: string): string | null {
+  const h = encodeURIComponent(handle);
+  switch (platform) {
+    case "x": return `https://x.com/${h}`;
+    case "instagram": return `https://www.instagram.com/${h}`;
+    case "threads": return `https://www.threads.com/@${h}`;
+    case "tiktok": return `https://www.tiktok.com/@${h}`;
+    default: return null;
+  }
+}
+
 export function isSource(v: unknown): v is Source {
   return typeof v === "string" && (SOURCES as readonly string[]).includes(v);
 }

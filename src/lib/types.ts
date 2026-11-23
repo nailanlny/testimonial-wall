@@ -20,6 +20,8 @@ export interface Feedback {
   event_other: string | null;
   event_detail: string | null;
   source: string | null;
+  social_platform: string | null;
+  social_handle: string | null;
   status: Status;
   created_at: string;
 }
@@ -38,6 +40,8 @@ export interface NewFeedback {
   event_other: string | null;
   event_detail: string | null;
   source: string | null;
+  social_platform: string | null;
+  social_handle: string | null;
 }
 
 export interface Api {

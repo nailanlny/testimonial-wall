@@ -219,3 +219,14 @@ alter table public.feedback add column if not exists source text;
 alter table public.feedback drop constraint if exists feedback_source_check;
 alter table public.feedback add constraint feedback_source_check
   check (source is null or source in ('instagram', 'x', 'threads', 'tiktok', 'facebook', 'whatsapp', 'teman', 'lainnya'));
+
+-- ---------------------------------------------------------------------------
+-- Username sosmed opsional (ditambahkan 23 Nov 2026; aman dijalankan ulang)
+-- ---------------------------------------------------------------------------
+alter table public.feedback add column if not exists social_platform text;
+alter table public.feedback add column if not exists social_handle text;
+alter table public.feedback drop constraint if exists feedback_social_check;
+alter table public.feedback add constraint feedback_social_check check (
+  (social_platform is null and social_handle is null)
+  or (social_platform in ('x', 'instagram', 'threads', 'tiktok') and social_handle ~ '^[A-Za-z0-9._]{1,30}$')
+);

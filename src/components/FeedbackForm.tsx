@@ -2,16 +2,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/format";
 import { checkPhoto, compressPhoto, RAW_MAX_MB } from "../lib/photo";
-import { SOURCES, SOURCE_INFO, SourceIcon, type Source } from "../lib/sources";
+import { HANDLE_PLATFORMS, HANDLE_RE, SOURCES, SOURCE_INFO, SourceIcon, type HandlePlatform, type Source } from "../lib/sources";
 import type { EventItem } from "../lib/types";
+import { EventCombobox, OTHER } from "./EventCombobox";
 import { StarInput } from "./Stars";
 
 const MAX_MSG = 500;
-const OTHER = "__other__";
 const COOLDOWN_KEY = "thriftbynda-last-submit";
 const COOLDOWN_MS = 60_000;
 
-type Errors = Partial<Record<"name" | "rating" | "message" | "photo" | "form", string>>;
+type Errors = Partial<Record<"name" | "handle" | "rating" | "message" | "photo" | "form", string>>;
 
 export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: () => void }) {
   const [name, setName] = useState("");
@@ -21,6 +21,8 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
   const [eventOther, setEventOther] = useState("");
   const [eventDetail, setEventDetail] = useState("");
   const [source, setSource] = useState<Source | null>(null);
+  const [platform, setPlatform] = useState<HandlePlatform>("x");
+  const [handle, setHandle] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
@@ -52,6 +54,8 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
   function validate(): Errors {
     const e: Errors = {};
     if (!name.trim()) e.name = "Nama wajib diisi.";
+    const h = handle.trim().replace(/^@/, "");
+    if (h && !HANDLE_RE.test(h)) e.handle = "Username hanya huruf, angka, titik, atau garis bawah (maks 30).";
     if (rating < 1) e.rating = "Pilih rating 1 sampai 5 bintang.";
     if (!message.trim()) e.message = "Ceritakan pengalamanmu dulu, ya.";
     else if (message.length > MAX_MSG) e.message = `Maksimal ${MAX_MSG} karakter.`;
@@ -90,6 +94,8 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
           event_other: eventSel === OTHER ? eventOther.trim() || null : null,
           event_detail: eventDetail.trim() || null,
           source,
+          social_platform: handle.trim() ? platform : null,
+          social_handle: handle.trim().replace(/^@/, "") || null,
         },
         blob,
       );
@@ -132,6 +138,33 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
       </div>
 
       <div>
+        <label htmlFor="fb-handle" className="label">Username sosmed <span className="font-normal text-stone-500">(opsional, tampil di testimoni)</span></label>
+        <div className="flex gap-2">
+          <div className="flex shrink-0 rounded-xl border border-ink/15 bg-white p-1" role="radiogroup" aria-label="Platform">
+            {HANDLE_PLATFORMS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={platform === p}
+                aria-label={SOURCE_INFO[p].label}
+                title={SOURCE_INFO[p].label}
+                onClick={() => setPlatform(p)}
+                className={`grid h-9 w-9 place-items-center rounded-lg transition ${platform === p ? "bg-ink text-white" : "text-ink/60 hover:text-ink"}`}
+              >
+                <SourceIcon source={p} className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+          <div className="relative min-w-0 flex-1">
+            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/40">@</span>
+            <input id="fb-handle" className="input pl-8" value={handle} onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))} maxLength={31} autoComplete="off" autoCapitalize="none" placeholder="username" aria-invalid={!!errors.handle} />
+          </div>
+        </div>
+        {err("handle")}
+      </div>
+
+      <div>
         <span className="label">Rating <span className="text-red-600">*</span></span>
         <StarInput value={rating} onChange={(n) => { setRating(n); setErrors((e) => ({ ...e, rating: undefined })); }} invalid={!!errors.rating} />
         {err("rating")}
@@ -139,11 +172,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
 
       <div>
         <label htmlFor="fb-event" className="label">Tiket untuk <span className="font-normal text-stone-500">(opsional)</span></label>
-        <select id="fb-event" className="input" value={eventSel} onChange={(e) => setEventSel(e.target.value)}>
-          <option value="">Pilih artis / event</option>
-          {active.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-          <option value={OTHER}>Lainnya…</option>
-        </select>
+        <EventCombobox events={active} value={eventSel} otherText={eventOther} onChange={(v, t) => { setEventSel(v); setEventOther(t); }} />
         {eventSel === OTHER && (
           <input className="input mt-2" value={eventOther} onChange={(e) => setEventOther(e.target.value)} maxLength={80} placeholder="Tulis nama artis / event" aria-label="Nama artis atau event lainnya" />
         )}

@@ -2,7 +2,7 @@
 // supaya tampilan dan alur (kirim -> approve -> tampil) bisa dicoba di localhost tanpa Supabase.
 import { UserError, type Api, type EventItem, type Feedback } from "./types";
 
-const KEY = "thriftbynda-demo-v5";
+const KEY = "thriftbynda-demo-v6";
 const SESSION_KEY = "thriftbynda-demo-session";
 
 interface Db {
@@ -56,26 +56,27 @@ function seed(): Db {
   let n = 0;
   const f = (
     name: string, rating: number, message: string, e: EventItem | null, source: string | null, ago: number,
-    opts: { detail?: string; other?: string; status?: Feedback["status"]; photo?: [string, string, string] } = {},
+    opts: { detail?: string; other?: string; status?: Feedback["status"]; photo?: [string, string, string]; handle?: [string, string] } = {},
   ): Feedback => ({
     id: uid(), name, rating, message, event_id: e?.id ?? null, event_name: null, event_cover: null,
     event_other: opts.other ?? null, event_detail: opts.detail ?? null, source, status: opts.status ?? "approved",
+    social_platform: opts.handle?.[0] ?? null, social_handle: opts.handle?.[1] ?? null,
     created_at: daysAgo(ago + n++ * 0.01),
     photo_url: opts.photo ? demoImage(opts.photo[0], opts.photo[1], opts.photo[2], 800, 600) : null,
   });
   return {
     events,
     feedback: [
-      f("Rara", 5, "Dapet CAT 1 padahal war-nya brutal banget. Adminnya fast response dan update terus sampai e-ticket masuk. Makasih kak!", by("The Weeknd"), "x", 1, { photo: ["Foto e-ticket", "#0b1020", "#5a6b8c"] }),
+      f("Rara", 5, "Dapet CAT 1 padahal war-nya brutal banget. Adminnya fast response dan update terus sampai e-ticket masuk. Makasih kak!", by("The Weeknd"), "x", 1, { photo: ["Foto e-ticket", "#0b1020", "#5a6b8c"], handle: ["x", "rarasays"] }),
       f("Dinda", 5, "Kedua kalinya pakai jasa ini dan tetap amanah. Proses transparan, bukti pembayaran dikirim jelas.", by("The Weeknd"), "instagram", 2),
-      f("Nadia", 5, "JNJM fanmeet akhirnya kesampean! Dibantu dari pilih kursi sampai tukar tiket di venue.", by("JNJM"), "threads", 3, { photo: ["Foto fanmeet", "#2b2b2b", "#d8c4e8"] }),
+      f("Nadia", 5, "JNJM fanmeet akhirnya kesampean! Dibantu dari pilih kursi sampai tukar tiket di venue.", by("JNJM"), "threads", 3, { photo: ["Foto fanmeet", "#2b2b2b", "#d8c4e8"], handle: ["threads", "nadiaa.jpg"] }),
       f("Kevin", 4, "Tiket aman, cuma agak deg-degan nunggu konfirmasi. Overall recommended.", by("The Dream Show"), "x", 5),
       f("Salsa", 5, "TDS4 seru parah, makasih udah dibantuin dari awal sampai akhir!", by("The Dream Show"), "teman", 6, { photo: ["Foto konser", "#0f2a12", "#7fd18a"] }),
-      f("Bima", 5, "GD ke Jakarta dan aku dapet floor. Prosesnya cepet banget.", by("G-Dragon"), "tiktok", 8),
+      f("Bima", 5, "GD ke Jakarta dan aku dapet floor. Prosesnya cepet banget.", by("G-Dragon"), "tiktok", 8, { handle: ["tiktok", "bimavip"] }),
       f("Citra", 4, "Responnya cepat, harga jasanya wajar. Next pasti order lagi.", by("G-Dragon"), "instagram", 9),
       f("Maya", 5, "Pelayanannya ramah, semua dijelaskan step by step. Coldplay jadi kenyataan!", by("Coldplay"), "x", 11, { photo: ["Foto stadion", "#0d1b3e", "#3a6ea5"] }),
       f("Fajar", 5, "Seventeen day 1, dapet tribun bagus. Thank you thriftbynda!", by("SEVENTEEN"), "whatsapp", 13),
-      f("Laras", 5, "Bruno Mars, 24K magic beneran. Admin sabar banget jawab pertanyaanku yang banyak.", by("Bruno Mars"), "instagram", 16),
+      f("Laras", 5, "Bruno Mars, 24K magic beneran. Admin sabar banget jawab pertanyaanku yang banyak.", by("Bruno Mars"), "instagram", 16, { handle: ["instagram", "laras.hooligans"] }),
       f("Tasya", 4, "Engene happy! Tiket masuk H-3, sempet panik tapi admin update terus.", by("ENHYPEN"), "x", 20),
       f("Ayu", 5, "Konser IU impian dari lama. Proses rapi dan aman, recommended banget.", by("IU"), "threads", 24, { photo: ["Foto venue", "#3b2a1d", "#d9a066"] }),
       f("Reza", 5, "Teume senang. Dibantu sampai cara redeem e-ticket.", by("TREASURE"), "facebook", 30),

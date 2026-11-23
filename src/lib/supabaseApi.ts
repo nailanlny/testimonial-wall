@@ -3,7 +3,7 @@ import { UserError, type Api, type EventItem, type Feedback } from "./types";
 
 const BUCKET = "feedback-photos";
 const SELECT =
-  "id,name,rating,message,photo_url,event_id,event_other,event_detail,source,status,created_at,event:events(name,cover_url)";
+  "id,name,rating,message,photo_url,event_id,event_other,event_detail,source,social_platform,social_handle,status,created_at,event:events(name,cover_url)";
 
 type Row = Omit<Feedback, "event_name" | "event_cover"> & { event: { name: string; cover_url: string | null } | null };
 
