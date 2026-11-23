@@ -2,7 +2,7 @@
 // Kalau menambah pilihan, tambahkan juga ke check constraint di supabase/schema.sql.
 import type { ReactNode } from "react";
 
-export const SOURCES = ["instagram", "x", "threads", "tiktok", "facebook", "whatsapp", "teman", "lainnya"] as const;
+export const SOURCES = ["x", "instagram", "threads", "tiktok", "facebook", "whatsapp", "teman", "lainnya"] as const;
 export type Source = (typeof SOURCES)[number];
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
