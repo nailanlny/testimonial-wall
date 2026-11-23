@@ -5,18 +5,11 @@ import { Modal } from "../components/Modal";
 import { Stars } from "../components/Stars";
 import { api } from "../lib/api";
 import { errorMessage, formatRating } from "../lib/format";
-import { SourceIcon, type Source } from "../lib/sources";
+import { BRAND, INFO, SOCIALS, TAGLINE } from "../lib/brand";
+import { SourceIcon } from "../lib/sources";
 import type { EventItem, Feedback, Stats } from "../lib/types";
 
 const PAGE = 12;
-export const BRAND = "thriftbynda";
-export const TAGLINE = "Jasa ticketing konser & event, amanah sampai tiket di tangan.";
-export const INFO = ["#testithriftbynda", "since 2023", "Rek BCA a/n A****** A***"];
-export const SOCIALS: { source: Source; label: string; handle: string; href: string }[] = [
-  { source: "x", label: "X", handle: "@thriftbynda", href: "https://x.com/thriftbynda" },
-  { source: "instagram", label: "Instagram", handle: "@thriftbynda", href: "https://www.instagram.com/thriftbynda" },
-  { source: "threads", label: "Threads", handle: "@thriftbynda", href: "https://www.threads.com/@thriftbynda" },
-];
 
 export default function Home() {
   const [events, setEvents] = useState<EventItem[]>([]);

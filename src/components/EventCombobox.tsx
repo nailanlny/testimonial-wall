@@ -7,11 +7,16 @@ export const OTHER = "__other__";
  * Pilih event dengan pencarian (combobox). Ketik untuk menyaring; kalau tidak ketemu,
  * bisa langsung "Pakai <teks>" sebagai event lainnya.
  */
-export function EventCombobox({ events, value, otherText, onChange }: {
+export function EventCombobox({ events, value, otherText = "", onChange, allowOther = true, placeholder = "Cari artis / event", id: inputId = "fb-event", compact = false }: {
   events: EventItem[];
   value: string; // "" | event id | OTHER
-  otherText: string;
+  otherText?: string;
   onChange: (value: string, otherText: string) => void;
+  /** false = hanya boleh memilih event yang ada (dipakai di admin). */
+  allowOther?: boolean;
+  placeholder?: string;
+  id?: string;
+  compact?: boolean;
 }) {
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -32,7 +37,7 @@ export function EventCombobox({ events, value, otherText, onChange }: {
   const typed = q.trim();
   const options: { key: string; kind: "event" | "custom" | "other"; ev?: EventItem }[] = [
     ...list.map((ev) => ({ key: ev.id, kind: "event" as const, ev })),
-    typed ? { key: "custom", kind: "custom" as const } : { key: "other", kind: "other" as const },
+    ...(allowOther ? [typed ? { key: "custom", kind: "custom" as const } : { key: "other", kind: "other" as const }] : []),
   ];
 
   useEffect(() => setHi(0), [q, open]);
@@ -75,15 +80,15 @@ export function EventCombobox({ events, value, otherText, onChange }: {
         </svg>
         <input
           ref={input}
-          id="fb-event"
+          id={inputId}
           role="combobox"
           aria-expanded={open}
           aria-controls={`${id}-list`}
           aria-activedescendant={open ? `${id}-opt-${hi}` : undefined}
           aria-autocomplete="list"
           autoComplete="off"
-          className="input pr-10 pl-10"
-          placeholder={label || "Cari artis / event"}
+          className={`input pr-10 pl-10 ${compact ? "py-2 text-sm" : ""}`}
+          placeholder={label || placeholder}
           value={open ? q : label}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -119,7 +124,7 @@ export function EventCombobox({ events, value, otherText, onChange }: {
             >
               {o.kind === "event" ? (
                 <>
-                  <span className="min-w-0 flex-1 leading-snug">{o.ev!.name}</span>
+                  <span className="min-w-0 flex-1 leading-snug">{o.ev!.name}{o.ev!.is_active ? "" : <span className="text-ink/40"> (nonaktif)</span>}</span>
                   {o.ev!.id === value && <span className="text-ink" aria-hidden="true">✓</span>}
                 </>
               ) : (
