@@ -5,11 +5,18 @@ import { Modal } from "../components/Modal";
 import { Stars } from "../components/Stars";
 import { api } from "../lib/api";
 import { errorMessage, formatRating } from "../lib/format";
+import { SourceIcon, type Source } from "../lib/sources";
 import type { EventItem, Feedback, Stats } from "../lib/types";
 
 const PAGE = 12;
 export const BRAND = "thriftbynda";
 export const TAGLINE = "Jasa ticketing konser & event, amanah sampai tiket di tangan.";
+export const INFO = ["#testithriftbynda", "since 2023", "Rek BCA a/n A****** A***"];
+export const SOCIALS: { source: Source; label: string; handle: string; href: string }[] = [
+  { source: "instagram", label: "Instagram", handle: "@thriftbynda", href: "https://www.instagram.com/thriftbynda" },
+  { source: "threads", label: "Threads", handle: "@thriftbynda", href: "https://www.threads.com/@thriftbynda" },
+  { source: "x", label: "X", handle: "@thriftbynda", href: "https://x.com/thriftbynda" },
+];
 
 export default function Home() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -63,6 +70,30 @@ export default function Home() {
           <p className="text-sm font-semibold tracking-wide text-brand-200 uppercase">Testimoni pelanggan</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{BRAND}</h1>
           <p className="mt-3 max-w-xl text-base text-brand-100 sm:text-lg">{TAGLINE}</p>
+          <ul className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-brand-100">
+            {INFO.map((t, i) => (
+              <li key={t} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden="true" className="text-brand-300">·</span>}
+                <span className={t.startsWith("#") ? "font-semibold text-white" : ""}>{t}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-brand-200">Order & info tiket via DM:</span>
+            {SOCIALS.map((s) => (
+              <a
+                key={s.source}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${s.label} ${s.handle}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+              >
+                <SourceIcon source={s.source} className="h-4 w-4" />
+                {s.label}
+              </a>
+            ))}
+          </div>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
             <button className="btn bg-white px-6 py-3 text-base text-brand-800 shadow-lg hover:bg-brand-50" onClick={() => setFormOpen(true)}>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
