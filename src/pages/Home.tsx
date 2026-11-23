@@ -77,7 +77,7 @@ export default function Home() {
     <div className="min-h-dvh">
       {api.mode === "demo" && (
         <div className="bg-amber-100 px-4 py-2 text-center text-xs font-medium text-amber-900">
-          Mode demo: data hanya tersimpan di browser ini. Isi <code>.env</code> untuk memakai Supabase.
+          {__PREVIEW_DEMO__ ? "Preview dev: data contoh (meniru prod + tambahan), tersimpan di browser ini saja." : <>Mode demo: data hanya tersimpan di browser ini. Isi <code>.env</code> untuk memakai Supabase.</>}
         </div>
       )}
 
@@ -292,7 +292,7 @@ function EventSidebar({ chips, total, perEvent, filter, onPick }: {
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{label}</span>
+            <span className="line-clamp-2 block text-sm leading-snug font-medium">{label}</span>
             <span className={`block text-xs ${active ? "text-white/60" : "text-ink/50"}`}>
               {count ? `${count} ulasan` : "Belum ada ulasan"}
             </span>

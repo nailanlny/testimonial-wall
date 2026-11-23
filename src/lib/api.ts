@@ -8,4 +8,5 @@ const url = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
 const key =
   env.VITE_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export const api: Api = url && key ? createSupabaseApi(url, key) : createDemoApi();
+// Preview Vercel (branch selain main) selalu memakai data demo, supaya prod tidak tersentuh saat uji tampilan.
+export const api: Api = url && key && !__PREVIEW_DEMO__ ? createSupabaseApi(url, key) : createDemoApi();

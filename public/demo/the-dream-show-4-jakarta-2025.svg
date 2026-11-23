@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b1a"/><stop offset="1" stop-color="#0d4a3a"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6dffc4" stop-opacity=".85"/><stop offset="1" stop-color="#6dffc4" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".9" r=".6"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".9"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="1000" fill="url(#bg)"/>
+<g fill="url(#beam)" style="mix-blend-mode:screen">
+<polygon points="90,0 130,0 620,1000 360,1000"/>
+<polygon points="350,0 390,0 280,1000 60,1000" opacity=".7"/>
+<polygon points="400,0 430,0 760,1000 560,1000" opacity=".5"/>
+</g>
+<rect width="800" height="1000" fill="url(#glow)"/>
+<g fill="#05050c">
+<ellipse cx="0" cy="970" rx="26" ry="60"/><circle cx="0" cy="922" r="20"/>
+<ellipse cx="45" cy="944" rx="26" ry="113"/><circle cx="45" cy="869" r="20"/>
+<ellipse cx="90" cy="952" rx="26" ry="96"/><circle cx="90" cy="886" r="20"/>
+<ellipse cx="135" cy="961" rx="26" ry="79"/><circle cx="135" cy="903" r="20"/>
+<ellipse cx="180" cy="969" rx="26" ry="62"/><circle cx="180" cy="920" r="20"/>
+<ellipse cx="225" cy="943" rx="26" ry="115"/><circle cx="225" cy="867" r="20"/>
+<ellipse cx="253" cy="951" rx="26" ry="98"/><circle cx="253" cy="884" r="20"/>
+<ellipse cx="298" cy="960" rx="26" ry="81"/><circle cx="298" cy="901" r="20"/>
+<ellipse cx="343" cy="968" rx="26" ry="64"/><circle cx="343" cy="918" r="20"/>
+<ellipse cx="388" cy="942" rx="26" ry="117"/><circle cx="388" cy="865" r="20"/>
+<ellipse cx="433" cy="950" rx="26" ry="100"/><circle cx="433" cy="882" r="20"/>
+<ellipse cx="478" cy="959" rx="26" ry="83"/><circle cx="478" cy="899" r="20"/>
+<ellipse cx="506" cy="967" rx="26" ry="66"/><circle cx="506" cy="916" r="20"/>
+<ellipse cx="551" cy="941" rx="26" ry="119"/><circle cx="551" cy="863" r="20"/>
+<ellipse cx="596" cy="949" rx="26" ry="102"/><circle cx="596" cy="880" r="20"/>
+<ellipse cx="641" cy="958" rx="26" ry="85"/><circle cx="641" cy="897" r="20"/>
+<ellipse cx="686" cy="966" rx="26" ry="68"/><circle cx="686" cy="914" r="20"/>
+<ellipse cx="714" cy="940" rx="26" ry="121"/><circle cx="714" cy="861" r="20"/>
+<ellipse cx="759" cy="948" rx="26" ry="104"/><circle cx="759" cy="878" r="20"/>
+<ellipse cx="804" cy="957" rx="26" ry="87"/><circle cx="804" cy="895" r="20"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="92" fill="#fff" style="paint-order:stroke" stroke="#000" stroke-opacity=".25" stroke-width="6"><text x="58" y="622">THE DREAM</text><text x="58" y="728">SHOW #4</text><text x="58" y="834">IN JAKARTA</text><text x="58" y="940">2025</text></g></svg>

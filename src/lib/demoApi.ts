@@ -2,7 +2,7 @@
 // supaya tampilan dan alur (kirim -> approve -> tampil) bisa dicoba di localhost tanpa Supabase.
 import { UserError, type Api, type EventItem, type Feedback } from "./types";
 
-const KEY = "thriftbynda-demo-v4";
+const KEY = "thriftbynda-demo-v5";
 const SESSION_KEY = "thriftbynda-demo-session";
 
 interface Db {
@@ -20,34 +20,72 @@ function demoImage(text: string, from: string, to: string, w = 600, h = 600) {
 
 const daysAgo = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
 
+/** Poster contoh 4:5 bergaya cover IG thriftbynda: pill #testithriftbynda + judul besar kapital di kiri bawah. */
+function poster(lines: string[], from: string, to: string) {
+  const lh = 104;
+  const y0 = 1000 - 70 - (lines.length - 1) * lh;
+  const text = lines
+    .map((l, i) => `<text x="60" y="${y0 + i * lh}" font-family="Montserrat,Arial,sans-serif" font-weight="600" font-size="96" fill="#fff">${l}</text>`)
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient><radialGradient id="r" cx=".7" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="800" height="1000" fill="url(#g)"/><rect width="800" height="1000" fill="url(#r)"/><rect x="60" y="60" width="212" height="44" rx="22" fill="#000" fill-opacity=".35" stroke="#fff" stroke-opacity=".35"/><text x="166" y="89" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#fff">#testithriftbynda</text>${text}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+// Data demo = cerminan event prod (cover asli di public/demo) + event & testimoni contoh supaya tampilan terlihat penuh.
 function seed(): Db {
+  const ev = (name: string, sort_order: number, cover_url: string | null): EventItem => ({ id: uid(), name, is_active: true, sort_order, cover_url });
   const events: EventItem[] = [
-    { id: uid(), name: "EXO", is_active: true, sort_order: 10, cover_url: demoImage("EXO", "#3b3b58", "#9a8fc9", 600, 750) },
-    { id: uid(), name: "NCT 127", is_active: true, sort_order: 20, cover_url: demoImage("NCT 127", "#1f3d2b", "#7fd18a", 600, 750) },
-    { id: uid(), name: "NCT DREAM", is_active: true, sort_order: 30, cover_url: null },
-    { id: uid(), name: "Taylor Swift", is_active: true, sort_order: 40, cover_url: demoImage("TS", "#5b2140", "#e7a1c4", 600, 750) },
-    { id: uid(), name: "The Weeknd", is_active: true, sort_order: 50, cover_url: demoImage("WEEKND", "#0b1020", "#5a6b8c", 600, 750) },
+    // Cerminan prod (23 Nov 2026)
+    ev("The Weeknd Jakarta 2026", 10, "/demo/the-weeknd-jakarta-2026.svg"),
+    ev("JNJM Fanmeeting Jakarta 2026", 20, "/demo/jnjm-fanmeeting-jakarta-2026.svg"),
+    ev("The Dream Show #4 Jakarta 2025", 30, "/demo/the-dream-show-4-jakarta-2025.svg"),
+    ev("G-Dragon Jakarta 2025", 40, "/demo/g-dragon-jakarta-2025.svg"),
+    // Contoh tambahan
+    ev("Coldplay Jakarta 2026", 50, poster(["COLDPLAY", "IN", "JAKARTA", "2026"], "#0d1b3e", "#3a6ea5")),
+    ev("SEVENTEEN Jakarta 2026", 60, poster(["SEVENTEEN", "IN", "JAKARTA", "2026"], "#2b1d3a", "#c48aa8")),
+    ev("Bruno Mars Jakarta 2025", 70, poster(["BRUNO", "MARS IN", "JAKARTA", "2025"], "#3a0f0f", "#b4553a")),
+    ev("ENHYPEN Fate Jakarta 2025", 80, poster(["ENHYPEN", "FATE IN", "JAKARTA", "2025"], "#111111", "#6b2a2a")),
+    ev("IU H.E.R. Jakarta 2025", 90, poster(["IU H.E.R.", "IN", "JAKARTA", "2025"], "#3b2a1d", "#d9a066")),
+    ev("TREASURE Reboot Jakarta 2025", 100, poster(["TREASURE", "REBOOT", "JAKARTA", "2025"], "#0f2a2a", "#3fa39b")),
+    ev("Taylor Swift Singapore 2024", 110, poster(["TAYLOR", "SWIFT", "SINGAPORE", "2024"], "#2a1430", "#e7a1c4")),
+    ev("NCT 127 Neo City Jakarta 2024", 120, poster(["NCT 127", "NEO CITY", "JAKARTA", "2024"], "#0b2016", "#5fbf6f")),
+    ev("Olivia Rodrigo Guts Jakarta 2024", 130, poster(["OLIVIA", "RODRIGO", "JAKARTA", "2024"], "#2a0f3a", "#8e5cc8")),
+    ev("Day6 Forever Young Jakarta 2025", 140, null),
   ];
-  const [exo, nct127, dream, taylor] = events;
+  const by = (prefix: string) => events.find((e) => e.name.startsWith(prefix))!;
+  let n = 0;
   const f = (
-    name: string, rating: number, message: string, ev: EventItem | null, detail: string | null,
-    status: Feedback["status"], ago: number, other: string | null = null, source: string | null = null,
+    name: string, rating: number, message: string, e: EventItem | null, source: string | null, ago: number,
+    opts: { detail?: string; other?: string; status?: Feedback["status"]; photo?: [string, string, string] } = {},
   ): Feedback => ({
-    id: uid(), name, rating, message, photo_url: null, event_id: ev?.id ?? null, event_name: null, event_cover: null,
-    event_other: other, event_detail: detail, source, status, created_at: daysAgo(ago),
-  });
-  const withPhoto = (fb: Feedback, label: string, from: string, to: string): Feedback => ({
-    ...fb, photo_url: demoImage(label, from, to, 800, 600),
+    id: uid(), name, rating, message, event_id: e?.id ?? null, event_name: null, event_cover: null,
+    event_other: opts.other ?? null, event_detail: opts.detail ?? null, source, status: opts.status ?? "approved",
+    created_at: daysAgo(ago + n++ * 0.01),
+    photo_url: opts.photo ? demoImage(opts.photo[0], opts.photo[1], opts.photo[2], 800, 600) : null,
   });
   return {
     events,
     feedback: [
-      withPhoto(f("Rara", 5, "Dapet kursi CAT 1 padahal war-nya brutal banget. Adminnya fast response dan update terus sampai e-ticket masuk. Makasih kak!", dream, "Jakarta 2026", "approved", 1, null, "instagram"), "Foto e-ticket", "#7c2f69", "#dda4d2"),
-      f("Dinda", 5, "Kedua kalinya pakai jasa ini dan tetap amanah. Proses transparan, bukti pembayaran dikirim jelas.", taylor, "Singapore", "approved", 3, null, "x"),
-      f("Kevin", 4, "Tiket aman, cuma agak deg-degan nunggu konfirmasi. Overall recommended.", nct127, null, "approved", 6, null, "threads"),
-      withPhoto(f("Salsa", 5, "Ga nyangka bisa nonton EXO lagi. Terima kasih sudah bantu dari awal sampai akhir!", exo, "Jakarta", "approved", 12, null, "teman"), "Foto konser", "#3b3b58", "#9a8fc9"),
-      f("Maya", 5, "Pelayanannya ramah, semua dijelaskan step by step.", null, null, "pending", 0, "SEVENTEEN"),
-      f("Bagas", 3, "Tiketnya dapet tapi respon agak lama waktu malam.", dream, null, "pending", 0),
+      f("Rara", 5, "Dapet CAT 1 padahal war-nya brutal banget. Adminnya fast response dan update terus sampai e-ticket masuk. Makasih kak!", by("The Weeknd"), "x", 1, { photo: ["Foto e-ticket", "#0b1020", "#5a6b8c"] }),
+      f("Dinda", 5, "Kedua kalinya pakai jasa ini dan tetap amanah. Proses transparan, bukti pembayaran dikirim jelas.", by("The Weeknd"), "instagram", 2),
+      f("Nadia", 5, "JNJM fanmeet akhirnya kesampean! Dibantu dari pilih kursi sampai tukar tiket di venue.", by("JNJM"), "threads", 3, { photo: ["Foto fanmeet", "#2b2b2b", "#d8c4e8"] }),
+      f("Kevin", 4, "Tiket aman, cuma agak deg-degan nunggu konfirmasi. Overall recommended.", by("The Dream Show"), "x", 5),
+      f("Salsa", 5, "TDS4 seru parah, makasih udah dibantuin dari awal sampai akhir!", by("The Dream Show"), "teman", 6, { photo: ["Foto konser", "#0f2a12", "#7fd18a"] }),
+      f("Bima", 5, "GD ke Jakarta dan aku dapet floor. Prosesnya cepet banget.", by("G-Dragon"), "tiktok", 8),
+      f("Citra", 4, "Responnya cepat, harga jasanya wajar. Next pasti order lagi.", by("G-Dragon"), "instagram", 9),
+      f("Maya", 5, "Pelayanannya ramah, semua dijelaskan step by step. Coldplay jadi kenyataan!", by("Coldplay"), "x", 11, { photo: ["Foto stadion", "#0d1b3e", "#3a6ea5"] }),
+      f("Fajar", 5, "Seventeen day 1, dapet tribun bagus. Thank you thriftbynda!", by("SEVENTEEN"), "whatsapp", 13),
+      f("Laras", 5, "Bruno Mars, 24K magic beneran. Admin sabar banget jawab pertanyaanku yang banyak.", by("Bruno Mars"), "instagram", 16),
+      f("Tasya", 4, "Engene happy! Tiket masuk H-3, sempet panik tapi admin update terus.", by("ENHYPEN"), "x", 20),
+      f("Ayu", 5, "Konser IU impian dari lama. Proses rapi dan aman, recommended banget.", by("IU"), "threads", 24, { photo: ["Foto venue", "#3b2a1d", "#d9a066"] }),
+      f("Reza", 5, "Teume senang. Dibantu sampai cara redeem e-ticket.", by("TREASURE"), "facebook", 30),
+      f("Putri", 5, "Nonton Taylor di Singapore lewat thriftbynda, semuanya lancar dari tiket sampai info venue.", by("Taylor Swift"), "x", 45),
+      f("Gilang", 4, "NCT 127 aman. Cuma minta diinfoin lebih awal kalau ada perubahan jadwal.", by("NCT 127"), "instagram", 60),
+      f("Vina", 5, "Olivia Rodrigo! Seneng banget, jasanya amanah.", by("Olivia"), "lainnya", 75),
+      f("Hana", 5, "Pakai jasa ini untuk konser yang belum ada di daftar, tetap aman.", null, "teman", 90, { other: "Laufey Jakarta 2025" }),
+      // Menunggu dicek admin
+      f("Bagas", 3, "Tiketnya dapet tapi respon agak lama waktu malam.", by("The Weeknd"), "x", 0, { status: "pending" }),
+      f("Intan", 5, "Mau kasih review, makasih kak udah bantu war JNJM!", by("JNJM"), "instagram", 0, { status: "pending" }),
     ],
   };
 }
