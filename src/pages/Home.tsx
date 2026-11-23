@@ -63,60 +63,64 @@ export default function Home() {
         </div>
       )}
 
-      <header className="relative overflow-hidden bg-brand-800 text-white">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-brand-600/50 blur-3xl" />
-        <div className="relative mx-auto max-w-5xl px-4 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-16">
-          <p className="text-sm font-semibold tracking-wide text-brand-200 uppercase">Testimoni pelanggan</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{BRAND}</h1>
-          <p className="mt-3 max-w-xl text-base text-brand-100 sm:text-lg">{TAGLINE}</p>
-          <ul className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-brand-100">
-            {INFO.map((t, i) => (
-              <li key={t} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden="true" className="text-brand-300">·</span>}
-                <span className={t.startsWith("#") ? "font-semibold text-white" : ""}>{t}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-brand-200">Order & info tiket via DM:</span>
-            {SOCIALS.map((s) => (
-              <a
-                key={s.source}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${s.label} ${s.handle}`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
-              >
-                <SourceIcon source={s.source} className="h-4 w-4" />
-                {s.label}
-              </a>
-            ))}
+      <header className="border-b border-ink/10 bg-white">
+        <div className="mx-auto max-w-5xl px-4 pt-6 pb-7 sm:px-6 sm:pt-8 sm:pb-9">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-lg font-bold tracking-tight">{BRAND}</p>
+            <nav aria-label="Media sosial" className="flex items-center gap-1.5">
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.source}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${s.label} ${s.handle}`}
+                  title={`${s.label} ${s.handle}`}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink hover:bg-ink hover:text-white"
+                >
+                  <SourceIcon source={s.source} className="h-4 w-4" />
+                </a>
+              ))}
+            </nav>
           </div>
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <button className="btn bg-white px-6 py-3 text-base text-brand-800 shadow-lg hover:bg-brand-50" onClick={() => setFormOpen(true)}>
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-              </svg>
-              Tulis Feedback
-            </button>
-            {stats && stats.total > 0 && (
-              <div className="flex items-center gap-3">
-                <span className="text-3xl font-extrabold">{formatRating(stats.average)}</span>
-                <div>
-                  <Stars value={Math.round(stats.average)} size="md" />
-                  <p className="text-sm text-brand-100">dari {stats.total} ulasan</p>
+
+          <div className="mt-6 grid gap-6 sm:mt-8 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.14em] text-ink/50 uppercase">Testimoni pelanggan</p>
+              <h1 className="mt-2 max-w-2xl text-3xl leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2.75rem]">{TAGLINE}</h1>
+              <ul className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
+                {INFO.map((t) => (
+                  <li key={t} className={`rounded-full border px-3 py-1 ${t.startsWith("#") ? "border-ink bg-ink font-semibold text-white" : "border-ink/10 text-ink/70"}`}>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:flex-col md:items-end">
+              {stats && stats.total > 0 && (
+                <div className="flex items-center gap-3">
+                  <span className="text-4xl font-semibold tracking-[-0.03em]">{formatRating(stats.average)}</span>
+                  <div>
+                    <Stars value={Math.round(stats.average)} size="md" />
+                    <p className="text-sm text-ink/60">dari {stats.total} ulasan</p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+              <button className="btn-primary hidden px-6 py-3 text-base sm:inline-flex" onClick={() => setFormOpen(true)}>
+                Tulis Feedback
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 sm:py-10">
         {chips.length > 0 && (
-          <nav aria-label="Filter artis" className="-mx-4 mb-8 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+          <nav aria-label="Filter artis" className="-mx-4 mb-8 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:scroll-px-0 sm:px-1">
             <CoverTile active={filter === null} onClick={() => setFilter(null)} label="Semua" count={stats?.total} cover={null} />
             {chips.map((e) => (
               <CoverTile key={e.id} active={filter === e.id} onClick={() => setFilter(e.id)} label={e.name} count={stats?.perEvent[e.id]} cover={e.cover_url} />
@@ -132,10 +136,44 @@ export default function Home() {
         )}
 
         {!error && !loading && items.length === 0 && (
-          <div className="card px-6 py-14 text-center">
-            <p className="text-lg font-semibold">Belum ada testimoni di sini.</p>
-            <p className="mt-1 text-stone-500">Jadilah yang pertama berbagi pengalaman!</p>
-            <button className="btn-primary mt-5" onClick={() => setFormOpen(true)}>Tulis Feedback</button>
+          <div className="card mx-auto max-w-xl px-6 py-12 text-center sm:py-16">
+            <div className="relative mx-auto mb-6 h-24 w-24">
+              <div className="absolute inset-0 rotate-6 rounded-3xl bg-brand-100" />
+              <div className="absolute inset-0 -rotate-6 rounded-3xl bg-brand-50 ring-1 ring-brand-200" />
+              <svg viewBox="0 0 24 24" className="relative mx-auto mt-6 h-12 w-12 text-brand-600" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" />
+                <path d="M12 8.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            {filter ? (
+              <>
+                <p className="text-xl font-bold">Belum ada testimoni untuk artis ini</p>
+                <p className="mt-2 text-stone-500">Pernah beli tiket ini lewat {BRAND}? Ceritakan pengalamanmu.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-xl font-bold">Jadilah yang pertama!</p>
+                <p className="mt-2 text-stone-500">
+                  Testimoni pelanggan {BRAND} akan muncul di sini. Pernah pakai jasa kami? Bagikan ceritamu, termasuk foto e-ticket atau momen konsernya.
+                </p>
+              </>
+            )}
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <button className="btn-primary px-6 py-3" onClick={() => setFormOpen(true)}>Tulis Feedback</button>
+              {filter && <button className="btn-ghost" onClick={() => setFilter(null)}>Lihat semua testimoni</button>}
+            </div>
+            {!filter && (
+              <p className="mt-6 text-sm text-stone-500">
+                Sementara itu, cek bukti transaksi di{" "}
+                {SOCIALS.map((s, i) => (
+                  <span key={s.source}>
+                    {i > 0 && (i === SOCIALS.length - 1 ? " atau " : ", ")}
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline-offset-2 hover:underline">{s.label}</a>
+                  </span>
+                ))}{" "}
+                kami.
+              </p>
+            )}
           </div>
         )}
 
@@ -161,7 +199,7 @@ export default function Home() {
 
       {/* Tombol mengambang di HP supaya "Tulis Feedback" selalu terjangkau */}
       {!formOpen && (
-        <button className="btn-primary fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 px-5 py-3 shadow-lg sm:hidden" onClick={() => setFormOpen(true)}>
+        <button className="btn-primary fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 py-3.5 text-base shadow-[0_10px_30px_-8px_rgba(0,1,22,.5)] sm:hidden" onClick={() => setFormOpen(true)}>
           Tulis Feedback
         </button>
       )}

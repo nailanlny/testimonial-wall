@@ -361,7 +361,7 @@ function EventManager({ events, reload }: { events: EventItem[]; reload: () => P
       </form>
       {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
       <ul className="card divide-y divide-stone-100">
-        {events.length === 0 && <li className="p-4 text-stone-500">Belum ada event.</li>}
+        {events.length === 0 && <li className="p-4 text-stone-500">Belum ada event. Tambahkan artis/event pertama di atas, nanti muncul sebagai pilihan di form feedback.</li>}
         {events.map((ev, i) => (
           <li key={ev.id} className="flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap">
             <div className="flex flex-col">
