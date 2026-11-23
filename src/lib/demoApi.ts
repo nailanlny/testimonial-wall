@@ -140,12 +140,12 @@ export function createDemoApi(): Api {
   return {
     mode: "demo",
 
-    async listApproved({ eventId, offset, limit }) {
+    async listApproved({ eventId, sort, offset, limit }) {
       await wait();
       const db = load();
       const all = db.feedback
-        .filter((f) => f.status === "approved" && (!eventId || f.event_id === eventId))
-        .sort(byNewest)
+        .filter((f) => f.status === "approved" && (!eventId || f.event_id === eventId) && (sort !== "photo" || !!f.photo_url))
+        .sort((a, b) => (sort === "rating" ? b.rating - a.rating : 0) || byNewest(a, b))
         .map((f) => withName(db, f));
       return { items: all.slice(offset, offset + limit), hasMore: all.length > offset + limit };
     },

@@ -1,4 +1,6 @@
 export type Status = "pending" | "approved";
+/** Urutan testimoni publik: terbaru, rating tertinggi, atau hanya yang berfoto (terbaru). */
+export type Sort = "newest" | "rating" | "photo";
 
 export interface EventItem {
   id: string;
@@ -47,7 +49,7 @@ export interface NewFeedback {
 export interface Api {
   mode: "supabase" | "demo";
   // publik
-  listApproved(opts: { eventId: string | null; offset: number; limit: number }): Promise<{ items: Feedback[]; hasMore: boolean }>;
+  listApproved(opts: { eventId: string | null; sort: Sort; offset: number; limit: number }): Promise<{ items: Feedback[]; hasMore: boolean }>;
   stats(): Promise<Stats>;
   listEvents(): Promise<EventItem[]>;
   submitFeedback(input: NewFeedback, photo: Blob | null): Promise<void>;

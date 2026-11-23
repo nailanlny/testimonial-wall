@@ -31,14 +31,12 @@ export function createSupabaseApi(url: string, key: string): Api {
   return {
     mode: "supabase",
 
-    async listApproved({ eventId, offset, limit }) {
-      let q = sb
-        .from("feedback")
-        .select(SELECT)
-        .eq("status", "approved")
-        .order("created_at", { ascending: false })
-        .range(offset, offset + limit); // ambil 1 lebih untuk tahu masih ada atau tidak
+    async listApproved({ eventId, sort, offset, limit }) {
+      let q = sb.from("feedback").select(SELECT).eq("status", "approved");
       if (eventId) q = q.eq("event_id", eventId);
+      if (sort === "photo") q = q.not("photo_url", "is", null);
+      if (sort === "rating") q = q.order("rating", { ascending: false });
+      q = q.order("created_at", { ascending: false }).range(offset, offset + limit); // ambil 1 lebih untuk tahu masih ada atau tidak
       const { data, error } = await q;
       if (error) fail(error, "Gagal memuat feedback.");
       const rows = (data as unknown as Row[]).map(toFeedback);

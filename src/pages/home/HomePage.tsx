@@ -2,23 +2,29 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoBanner } from "../../components/DemoBanner";
 import { FeedbackCard } from "../../components/FeedbackCard";
 import { FeedbackForm } from "../../components/FeedbackForm";
-import { CloseIcon } from "../../components/icons";
+import { ChevronIcon, CloseIcon } from "../../components/icons";
 import { Modal } from "../../components/Modal";
 import { api } from "../../lib/api";
 import { BRAND } from "../../lib/brand";
 import { errorMessage } from "../../lib/format";
-import type { EventItem, Feedback, Stats } from "../../lib/types";
+import type { EventItem, Feedback, Sort, Stats } from "../../lib/types";
 import { EmptyState } from "./EmptyState";
 import { EventCarousel } from "./EventCarousel";
 import { Hero } from "./Hero";
 import { TopBar } from "./TopBar";
 
 const PAGE_SIZE = 12;
+const SORTS: { id: Sort; label: string }[] = [
+  { id: "newest", label: "Terbaru" },
+  { id: "rating", label: "Rating tertinggi" },
+  { id: "photo", label: "Dengan foto" },
+];
 
 export default function HomePage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [filter, setFilter] = useState<string | null>(null);
+  const [sort, setSort] = useState<Sort>("newest");
   const [items, setItems] = useState<Feedback[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -31,11 +37,11 @@ export default function HomePage() {
     api.stats().then(setStats).catch(() => {});
   }, []);
 
-  const load = useCallback(async (eventId: string | null, offset: number) => {
+  const load = useCallback(async (eventId: string | null, sort: Sort, offset: number) => {
     setLoading(true);
     setError("");
     try {
-      const res = await api.listApproved({ eventId, offset, limit: PAGE_SIZE });
+      const res = await api.listApproved({ eventId, sort, offset, limit: PAGE_SIZE });
       setItems((prev) => (offset === 0 ? res.items : [...prev, ...res.items]));
       setHasMore(res.hasMore);
     } catch (e) {
@@ -46,8 +52,8 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    load(filter, 0);
-  }, [filter, load]);
+    load(filter, sort, 0);
+  }, [filter, sort, load]);
 
   const openForm = useCallback(() => setFormOpen(true), []);
   const closeForm = useCallback(() => setFormOpen(false), []);
@@ -87,18 +93,36 @@ export default function HomePage() {
           ) : (
             <span className="text-sm text-ink/50">Semua event{stats && stats.total > 0 ? ` · ${stats.total} ulasan` : ""}</span>
           )}
+          <label className="ml-auto flex items-center gap-1.5 text-sm text-ink/50">
+            Urutkan
+            <span className="relative">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as Sort)}
+                className="cursor-pointer appearance-none rounded-full border border-ink/10 bg-white py-1.5 pr-8 pl-3 text-sm font-medium text-ink hover:border-ink/30 focus:border-ink focus:outline-none"
+              >
+                {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
+              <ChevronIcon dir="down" className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink/50" />
+            </span>
+          </label>
         </div>
 
         {error && (
           <div className="card p-6 text-center">
             <p className="text-red-700">{error}</p>
-            <button className="btn-ghost mt-4" onClick={() => load(filter, 0)}>Coba lagi</button>
+            <button className="btn-ghost mt-4" onClick={() => load(filter, sort, 0)}>Coba lagi</button>
           </div>
         )}
 
-        {!error && !loading && items.length === 0 && (
+        {!error && !loading && items.length === 0 && (sort === "photo" ? (
+          <div className="card px-6 py-10 text-center">
+            <p className="font-semibold">Belum ada testimoni berfoto{filterName ? ` untuk ${filterName}` : ""}.</p>
+            <button className="btn-ghost mt-4" onClick={() => setSort("newest")}>Lihat semua testimoni</button>
+          </div>
+        ) : (
           <EmptyState filtered={!!filter} onWrite={openForm} onShowAll={() => setFilter(null)} />
-        )}
+        ))}
 
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
           {items.map((f) => <FeedbackCard key={f.id} f={f} />)}
@@ -109,7 +133,7 @@ export default function HomePage() {
 
         {hasMore && (
           <div className="mt-8 text-center">
-            <button className="btn-ghost" disabled={loading} onClick={() => load(filter, items.length)}>
+            <button className="btn-ghost" disabled={loading} onClick={() => load(filter, sort, items.length)}>
               {loading ? "Memuat…" : "Muat lagi"}
             </button>
           </div>
