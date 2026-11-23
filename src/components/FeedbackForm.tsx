@@ -12,6 +12,10 @@ const COOLDOWN_KEY = "thriftbynda-last-submit";
 const COOLDOWN_MS = 60_000;
 
 type Errors = Partial<Record<"name" | "handle" | "rating" | "message" | "photo" | "form", string>>;
+type Field = "name" | "handle" | "rating" | "message";
+const FIELD_ORDER: Field[] = ["name", "handle", "rating", "message"];
+const FIELD_ID: Record<Field, string> = { name: "fb-name", handle: "fb-handle", rating: "fb-rating", message: "fb-msg" };
+const FIELD_LABEL: Record<Field, string> = { name: "Nama", handle: "Username", rating: "Rating", message: "Feedback" };
 
 export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: () => void }) {
   const [name, setName] = useState("");
@@ -66,7 +70,13 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
     ev.preventDefault();
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length) return;
+    const firstBad = FIELD_ORDER.find((k) => e[k]);
+    if (firstBad) {
+      const el = document.getElementById(FIELD_ID[firstBad]);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+      return;
+    }
     if (honeypot) return setSent(true); // bot: pura-pura berhasil
 
     try {
@@ -106,7 +116,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
       }
       setSent(true);
     } catch (err) {
-      setErrors({ form: errorMessage(err) });
+      setErrors({ form: typeof navigator !== "undefined" && !navigator.onLine ? "Koneksi internet terputus. Periksa koneksimu lalu coba lagi." : errorMessage(err) });
     } finally {
       setBusy("");
     }
@@ -133,7 +143,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
     <form onSubmit={submit} noValidate className="space-y-5">
       <div>
         <label htmlFor="fb-name" className="label">Nama <span className="text-red-600">*</span></label>
-        <input id="fb-name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Nama atau nama panggilan" aria-invalid={!!errors.name} />
+        <input id="fb-name" className="input" value={name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })); }} maxLength={60} autoComplete="name" placeholder="Nama atau nama panggilan" aria-invalid={!!errors.name} />
         {err("name")}
       </div>
 
@@ -158,14 +168,14 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
           </div>
           <div className="relative min-w-0 flex-1">
             <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/40">@</span>
-            <input id="fb-handle" className="input pl-8" value={handle} onChange={(e) => setHandle(e.target.value.replace(/\s/g, ""))} maxLength={31} autoComplete="off" autoCapitalize="none" placeholder="username" aria-invalid={!!errors.handle} />
+            <input id="fb-handle" className="input pl-8" value={handle} onChange={(e) => { setHandle(e.target.value.replace(/\s/g, "")); setErrors((x) => ({ ...x, handle: undefined })); }} maxLength={31} autoComplete="off" autoCapitalize="none" placeholder="username" aria-invalid={!!errors.handle} />
           </div>
         </div>
         {err("handle")}
       </div>
 
       <div>
-        <span className="label">Rating <span className="text-red-600">*</span></span>
+        <span id="fb-rating" className="label scroll-mt-24">Rating <span className="text-red-600">*</span></span>
         <StarInput value={rating} onChange={(n) => { setRating(n); setErrors((e) => ({ ...e, rating: undefined })); }} invalid={!!errors.rating} />
         {err("rating")}
       </div>
@@ -206,7 +216,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
 
       <div>
         <label htmlFor="fb-msg" className="label">Feedback <span className="text-red-600">*</span></label>
-        <textarea id="fb-msg" className="input min-h-32 resize-y" value={message} onChange={(e) => setMessage(e.target.value.slice(0, MAX_MSG))} placeholder="Ceritakan pengalamanmu pakai jasa thriftbynda" aria-invalid={!!errors.message} />
+        <textarea id="fb-msg" className="input min-h-32 resize-y" value={message} onChange={(e) => { setMessage(e.target.value.slice(0, MAX_MSG)); setErrors((x) => ({ ...x, message: undefined })); }} placeholder="Ceritakan pengalamanmu pakai jasa thriftbynda" aria-invalid={!!errors.message} />
         <div className="mt-1 flex justify-between gap-2">
           <span>{err("message")}</span>
           <span className={`shrink-0 text-xs ${message.length >= MAX_MSG ? "text-red-600" : "text-stone-400"}`}>{message.length}/{MAX_MSG}</span>
@@ -238,7 +248,39 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
         <label>Website<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
       </div>
 
-      {errors.form && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{errors.form}</p>}
+      {(() => {
+        const bad = FIELD_ORDER.filter((k) => errors[k]);
+        if (!bad.length) return null;
+        return (
+          <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5M12 16h.01" /></svg>
+            <span>
+              Lengkapi dulu:{" "}
+              {bad.map((k, i) => (
+                <span key={k}>
+                  {i > 0 && ", "}
+                  <button type="button" className="font-semibold underline underline-offset-2" onClick={() => {
+                    const el = document.getElementById(FIELD_ID[k]);
+                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+                  }}>{FIELD_LABEL[k]}</button>
+                </span>
+              ))}
+            </span>
+          </div>
+        );
+      })()}
+
+      {errors.form && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+          <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 3l9.5 16.5h-19z" /><path d="M12 10v4M12 17h.01" /></svg>
+          <div>
+            <p className="font-semibold">Feedback belum terkirim</p>
+            <p className="mt-0.5">{errors.form}</p>
+            <p className="mt-1 text-red-600/80">Isian kamu masih tersimpan, klik Kirim Feedback untuk mencoba lagi.</p>
+          </div>
+        </div>
+      )}
 
       <button type="submit" className="btn-primary w-full py-3 text-base" disabled={!!busy}>
         {busy === "compress" ? "Mengecilkan foto…" : busy === "send" ? "Mengirim…" : "Kirim Feedback"}
