@@ -2,7 +2,7 @@
 // supaya tampilan dan alur (kirim -> approve -> tampil) bisa dicoba di localhost tanpa Supabase.
 import { UserError, type Api, type EventItem, type Feedback } from "./types";
 
-const KEY = "thriftbynda-demo-v3";
+const KEY = "thriftbynda-demo-v4";
 const SESSION_KEY = "thriftbynda-demo-session";
 
 interface Db {
@@ -22,10 +22,11 @@ const daysAgo = (d: number) => new Date(Date.now() - d * 86400000).toISOString()
 
 function seed(): Db {
   const events: EventItem[] = [
-    { id: uid(), name: "EXO", is_active: true, sort_order: 10, cover_url: demoImage("EXO", "#3b3b58", "#9a8fc9") },
-    { id: uid(), name: "NCT 127", is_active: true, sort_order: 20, cover_url: demoImage("NCT 127", "#1f3d2b", "#7fd18a") },
+    { id: uid(), name: "EXO", is_active: true, sort_order: 10, cover_url: demoImage("EXO", "#3b3b58", "#9a8fc9", 600, 750) },
+    { id: uid(), name: "NCT 127", is_active: true, sort_order: 20, cover_url: demoImage("NCT 127", "#1f3d2b", "#7fd18a", 600, 750) },
     { id: uid(), name: "NCT DREAM", is_active: true, sort_order: 30, cover_url: null },
-    { id: uid(), name: "Taylor Swift", is_active: true, sort_order: 40, cover_url: demoImage("TS", "#5b2140", "#e7a1c4") },
+    { id: uid(), name: "Taylor Swift", is_active: true, sort_order: 40, cover_url: demoImage("TS", "#5b2140", "#e7a1c4", 600, 750) },
+    { id: uid(), name: "The Weeknd", is_active: true, sort_order: 50, cover_url: demoImage("WEEKND", "#0b1020", "#5a6b8c", 600, 750) },
   ];
   const [exo, nct127, dream, taylor] = events;
   const f = (

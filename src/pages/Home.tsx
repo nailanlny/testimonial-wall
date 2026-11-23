@@ -52,8 +52,10 @@ export default function Home() {
   }, [filter, load]);
 
   const closeForm = useCallback(() => setFormOpen(false), []);
-  // Chip filter: hanya event yang sudah punya testimoni tampil.
-  const chips = events.filter((e) => (stats?.perEvent[e.id] ?? 0) > 0);
+  // Daftar event: semua event aktif (cover 4:5), yang punya testimoni di depan. Sekaligus jadi filter.
+  const chips = events
+    .filter((e) => e.is_active || (stats?.perEvent[e.id] ?? 0) > 0)
+    .sort((a, b) => Number((stats?.perEvent[b.id] ?? 0) > 0) - Number((stats?.perEvent[a.id] ?? 0) > 0));
 
   return (
     <div className="min-h-dvh">
@@ -120,13 +122,23 @@ export default function Home() {
 
       <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 sm:py-10">
         {chips.length > 0 && (
-          <nav aria-label="Filter artis" className="-mx-4 mb-8 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:scroll-px-0 sm:px-1">
-            <CoverTile active={filter === null} onClick={() => setFilter(null)} label="Semua" count={stats?.total} cover={null} />
-            {chips.map((e) => (
-              <CoverTile key={e.id} active={filter === e.id} onClick={() => setFilter(e.id)} label={e.name} count={stats?.perEvent[e.id]} cover={e.cover_url} />
-            ))}
-          </nav>
+          <section aria-labelledby="ev-title" className="mb-8">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 id="ev-title" className="text-lg font-semibold tracking-[-0.02em]">Event #testithriftbynda</h2>
+              <span className="text-sm text-ink/50">{chips.length} event</span>
+            </div>
+            <nav aria-label="Filter artis" className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:-mx-1.5 sm:scroll-px-1.5 sm:px-1.5">
+              <CoverTile active={filter === null} onClick={() => setFilter(null)} label="Semua" count={stats?.total} cover={null} />
+              {chips.map((e) => (
+                <CoverTile key={e.id} active={filter === e.id} onClick={() => setFilter(e.id)} label={e.name} count={stats?.perEvent[e.id] ?? 0} cover={e.cover_url} />
+              ))}
+            </nav>
+          </section>
         )}
+
+        <h2 className="mb-3 text-lg font-semibold tracking-[-0.02em]">
+          {filter ? `Testimoni ${events.find((e) => e.id === filter)?.name ?? ""}` : "Testimoni"}
+        </h2>
 
         {error && (
           <div className="card p-6 text-center">
@@ -213,29 +225,27 @@ export default function Home() {
   );
 }
 
-/** Kartu filter artis: cover (atau inisial di atas gradasi kalau belum ada cover), nama, jumlah ulasan. */
+/** Kartu event: cover 4:5 (seperti post Instagram) dengan nama & jumlah ulasan di bawahnya, supaya teks poster tidak tertimpa. */
 function CoverTile({ active, onClick, label, count, cover }: {
   active: boolean; onClick: () => void; label: string; count?: number; cover: string | null;
 }) {
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={active}
-      className={`group relative h-36 w-28 shrink-0 snap-start overflow-hidden rounded-2xl text-left transition sm:h-40 sm:w-32 ${
-        active ? "ring-3 ring-brand-600 ring-offset-2 ring-offset-paper" : "opacity-90 hover:opacity-100"
-      }`}
-    >
-      {cover ? (
-        <img src={cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-      ) : (
-        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-brand-600 to-brand-900 text-4xl font-extrabold text-white/80">
-          {label === "Semua" ? "★" : label.charAt(0).toUpperCase()}
-        </div>
-      )}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pt-8 pb-2.5 text-white">
-        <p className="line-clamp-2 text-sm leading-tight font-bold">{label}</p>
-        {count !== undefined && <p className="text-xs text-white/75">{count} ulasan</p>}
+    <button onClick={onClick} aria-pressed={active} className="group w-32 shrink-0 snap-start text-left sm:w-40">
+      <div
+        className={`relative aspect-[4/5] overflow-hidden rounded-2xl bg-ink transition ${
+          active ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : "opacity-90 group-hover:opacity-100"
+        }`}
+      >
+        {cover ? (
+          <img src={cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-brand-600 to-brand-900 text-4xl font-semibold text-white/80">
+            {label === "Semua" ? "★" : label.charAt(0).toUpperCase()}
+          </div>
+        )}
       </div>
+      <p className={`mt-2 line-clamp-1 text-sm leading-tight ${active ? "font-semibold text-ink" : "font-medium text-ink/80"}`}>{label}</p>
+      {count !== undefined && <p className="text-xs text-ink/50">{count > 0 ? `${count} ulasan` : "Belum ada ulasan"}</p>}
     </button>
   );
 }

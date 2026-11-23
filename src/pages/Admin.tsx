@@ -4,7 +4,7 @@ import { FeedbackCard } from "../components/FeedbackCard";
 import { api } from "../lib/api";
 import { resetDemo } from "../lib/demoApi";
 import { errorMessage } from "../lib/format";
-import { compressPhoto } from "../lib/photo";
+import { compressPhoto, cropToAspect } from "../lib/photo";
 import type { EventItem, Feedback } from "../lib/types";
 import { BRAND } from "./Home";
 
@@ -269,7 +269,7 @@ function AdminActions({ f, events, onDone, onEventsChange }: {
   );
 }
 
-/** Thumbnail cover + menu kecil: pilih/ganti foto (dikompres ke 800 px) atau hapus cover. */
+/** Thumbnail cover + menu kecil: pilih/ganti foto (dipotong 4:5, 800x1000 px) atau hapus cover. */
 function CoverPicker({ ev, disabled, onPick, onError }: {
   ev: EventItem; disabled: boolean; onPick: (blob: Blob | null) => void; onError: (msg: string) => void;
 }) {
@@ -278,7 +278,7 @@ function CoverPicker({ ev, disabled, onPick, onError }: {
     if (!file) return;
     setBusy(true);
     try {
-      onPick(await compressPhoto(file, { maxPx: 800, maxMB: 0.3 }));
+      onPick(await compressPhoto(await cropToAspect(file, 4 / 5, 800), { maxPx: 1000, maxMB: 0.4 }));
     } catch (e) {
       onError(errorMessage(e));
     } finally {
@@ -287,7 +287,7 @@ function CoverPicker({ ev, disabled, onPick, onError }: {
   }
   return (
     <div className="flex items-center gap-1.5">
-      <label className={`relative block h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-brand-100 ${disabled || busy ? "pointer-events-none opacity-60" : ""}`} title={ev.cover_url ? "Ganti cover" : "Pasang cover"}>
+      <label className={`relative block h-[70px] w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-brand-100 ${disabled || busy ? "pointer-events-none opacity-60" : ""}`} title={ev.cover_url ? "Ganti cover" : "Pasang cover"}>
         {ev.cover_url ? (
           <img src={ev.cover_url} alt={`Cover ${ev.name}`} className="h-full w-full object-cover" />
         ) : (

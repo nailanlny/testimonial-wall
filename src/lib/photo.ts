@@ -23,3 +23,22 @@ export async function compressPhoto(file: File, opts: { maxPx?: number; maxMB?: 
   if (out.size > FINAL_MAX_BYTES) throw new UserError("Foto terlalu besar setelah dikompres. Coba foto lain.");
   return out;
 }
+
+/** Potong tengah ke rasio tertentu (default 4:5, seperti post portrait Instagram), lalu kecilkan. */
+export async function cropToAspect(file: File, aspect = 4 / 5, outW = 800): Promise<File> {
+  checkPhoto(file);
+  const bmp = await createImageBitmap(file);
+  let sw = bmp.width, sh = bmp.height;
+  if (sw / sh > aspect) sw = Math.round(sh * aspect);
+  else sh = Math.round(sw / aspect);
+  const sx = Math.round((bmp.width - sw) / 2), sy = Math.round((bmp.height - sh) / 2);
+  const w = Math.min(outW, sw), h = Math.round(w / aspect);
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext("2d")!.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
+  bmp.close();
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+  if (!blob) throw new UserError("Gagal memproses foto. Coba foto lain.");
+  return new File([blob], "cover.jpg", { type: "image/jpeg" });
+}

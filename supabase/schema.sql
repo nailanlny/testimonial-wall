@@ -185,6 +185,13 @@ create policy "feedback-photos: admin upload cover" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'feedback-photos' and (storage.foldername(name))[1] = 'covers' and public.is_admin());
 
+-- Admin perlu izin baca agar penghapusan file lewat API benar-benar berjalan
+-- (tanpa ini, remove() diam-diam tidak menghapus apa pun).
+drop policy if exists "feedback-photos: admin baca" on storage.objects;
+create policy "feedback-photos: admin baca" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'feedback-photos' and public.is_admin());
+
 -- Admin boleh menghapus foto (dipakai saat feedback dihapus).
 drop policy if exists "feedback-photos: admin hapus" on storage.objects;
 create policy "feedback-photos: admin hapus" on storage.objects
