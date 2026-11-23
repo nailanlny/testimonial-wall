@@ -17,6 +17,13 @@ const FIELD_ORDER: Field[] = ["name", "handle", "rating", "message"];
 const FIELD_ID: Record<Field, string> = { name: "fb-name", handle: "fb-handle", rating: "fb-rating", message: "fb-msg" };
 const FIELD_LABEL: Record<Field, string> = { name: "Nama", handle: "Username", rating: "Rating", message: "Feedback" };
 
+/** Gulir ke field yang bermasalah dan taruh kursor di sana (kalau bisa diketik). */
+function focusField(k: Field) {
+  const el = document.getElementById(FIELD_ID[k]);
+  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+}
+
 export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: () => void }) {
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
@@ -71,12 +78,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
     const e = validate();
     setErrors(e);
     const firstBad = FIELD_ORDER.find((k) => e[k]);
-    if (firstBad) {
-      const el = document.getElementById(FIELD_ID[firstBad]);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
-      return;
-    }
+    if (firstBad) return focusField(firstBad);
     if (honeypot) return setSent(true); // bot: pura-pura berhasil
 
     try {
@@ -125,7 +127,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
   if (sent) {
     return (
       <div className="py-8 text-center">
-        <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-brand-100 text-brand-700">
+        <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-ink/5 text-ink">
           <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
@@ -148,7 +150,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
       </div>
 
       <div>
-        <label htmlFor="fb-handle" className="label">Username sosmed <span className="font-normal text-stone-500">(opsional, tampil di testimoni)</span></label>
+        <label htmlFor="fb-handle" className="label">Username sosmed <span className="font-normal text-ink/50">(opsional, tampil di testimoni)</span></label>
         <div className="flex gap-2">
           <div className="flex shrink-0 rounded-xl border border-ink/15 bg-white p-1" role="radiogroup" aria-label="Platform">
             {HANDLE_PLATFORMS.map((p) => (
@@ -181,7 +183,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
       </div>
 
       <div>
-        <label htmlFor="fb-event" className="label">Tiket untuk <span className="font-normal text-stone-500">(opsional)</span></label>
+        <label htmlFor="fb-event" className="label">Tiket untuk <span className="font-normal text-ink/50">(opsional)</span></label>
         <EventCombobox events={active} value={eventSel} otherText={eventOther} onChange={(v, t) => { setEventSel(v); setEventOther(t); }} />
         {eventSel === OTHER && (
           <input className="input mt-2" value={eventOther} onChange={(e) => setEventOther(e.target.value)} maxLength={80} placeholder="Tulis nama artis / event" aria-label="Nama artis atau event lainnya" />
@@ -192,7 +194,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
       </div>
 
       <fieldset>
-        <legend className="label">Tahu thriftbynda dari mana? <span className="font-normal text-stone-500">(opsional)</span></legend>
+        <legend className="label">Tahu thriftbynda dari mana? <span className="font-normal text-ink/50">(opsional)</span></legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {SOURCES.map((s) => {
             const on = source === s;
@@ -203,7 +205,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
                 aria-pressed={on}
                 onClick={() => setSource(on ? null : s)}
                 className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium transition ${
-                  on ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600" : "border-stone-200 text-stone-700 hover:border-brand-300"
+                  on ? "border-ink bg-ink/5 text-ink ring-1 ring-ink" : "border-ink/10 text-ink/70 hover:border-ink/30"
                 }`}
               >
                 <SourceIcon source={s} className="h-4 w-4 shrink-0" />
@@ -219,23 +221,23 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
         <textarea id="fb-msg" className="input min-h-32 resize-y" value={message} onChange={(e) => { setMessage(e.target.value.slice(0, MAX_MSG)); setErrors((x) => ({ ...x, message: undefined })); }} placeholder="Ceritakan pengalamanmu pakai jasa thriftbynda" aria-invalid={!!errors.message} />
         <div className="mt-1 flex justify-between gap-2">
           <span>{err("message")}</span>
-          <span className={`shrink-0 text-xs ${message.length >= MAX_MSG ? "text-red-600" : "text-stone-400"}`}>{message.length}/{MAX_MSG}</span>
+          <span className={`shrink-0 text-xs ${message.length >= MAX_MSG ? "text-red-600" : "text-ink/40"}`}>{message.length}/{MAX_MSG}</span>
         </div>
       </div>
 
       <div>
-        <span className="label">Foto <span className="font-normal text-stone-500">(opsional, JPG/PNG, maks {RAW_MAX_MB} MB)</span></span>
+        <span className="label">Foto <span className="font-normal text-ink/50">(opsional, JPG/PNG, maks {RAW_MAX_MB} MB)</span></span>
         {preview ? (
           <div className="relative w-fit">
             <img src={preview} alt="Pratinjau foto" className="h-32 w-32 rounded-xl object-cover" />
             <button type="button" onClick={() => setPhoto(null)} className="absolute -top-2 -right-2 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white" aria-label="Hapus foto">Hapus</button>
           </div>
         ) : (
-          <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-stone-300 px-4 py-6 text-center text-sm text-stone-500 hover:border-brand-400 hover:bg-brand-50">
-            <svg viewBox="0 0 24 24" className="h-7 w-7 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-ink/20 px-4 py-6 text-center text-sm text-ink/50 hover:border-ink/40 hover:bg-ink/5">
+            <svg viewBox="0 0 24 24" className="h-7 w-7 text-ink/60" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" />
             </svg>
-            <span className="font-semibold text-brand-700">Pilih foto</span>
+            <span className="font-semibold text-ink">Pilih foto</span>
             <span>Foto akan dikecilkan otomatis sebelum dikirim</span>
             <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
@@ -259,11 +261,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
               {bad.map((k, i) => (
                 <span key={k}>
                   {i > 0 && ", "}
-                  <button type="button" className="font-semibold underline underline-offset-2" onClick={() => {
-                    const el = document.getElementById(FIELD_ID[k]);
-                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
-                  }}>{FIELD_LABEL[k]}</button>
+                  <button type="button" className="font-semibold underline underline-offset-2" onClick={() => focusField(k)}>{FIELD_LABEL[k]}</button>
                 </span>
               ))}
             </span>

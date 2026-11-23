@@ -5,7 +5,7 @@ const PATH = "M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.53L12 17.5l-5.87 3.07 1
 function Star({ filled, className }: { filled: boolean; className: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path d={PATH} className={filled ? "fill-amber-400" : "fill-stone-200"} />
+      <path d={PATH} className={filled ? "fill-amber-400" : "fill-ink/10"} />
     </svg>
   );
 }
@@ -44,7 +44,7 @@ export function StarInput({ value, onChange, invalid }: { value: number; onChang
           </button>
         ))}
       </div>
-      <span className="text-sm font-medium text-stone-500">{WORDS[shown]}</span>
+      <span className="text-sm font-medium text-ink/50">{WORDS[shown]}</span>
     </div>
   );
 }

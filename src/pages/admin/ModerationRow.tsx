@@ -3,7 +3,8 @@ import { EventCombobox } from "../../components/EventCombobox";
 import { Lightbox } from "../../components/Modal";
 import { Stars } from "../../components/Stars";
 import { formatDate } from "../../lib/format";
-import { SourceBadge, SourceIcon, isSource, profileUrl } from "../../lib/sources";
+import { SocialHandle } from "../../components/SocialHandle";
+import { SourceBadge } from "../../lib/sources";
 import type { EventItem, Feedback } from "../../lib/types";
 
 /** Satu testimoni dalam daftar moderasi: foto kecil, isi, lalu aksi di kanan (di HP turun ke bawah). */
@@ -42,11 +43,7 @@ export function ModerationRow({ f, events, onApprove, onHide, onDelete, onCreate
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <p className="font-semibold">{f.name}</p>
-          {f.social_handle && f.social_platform && isSource(f.social_platform) && (
-            <a href={profileUrl(f.social_platform, f.social_handle) ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-xs text-ink/50 hover:text-ink">
-              <SourceIcon source={f.social_platform} className="h-3 w-3" />@{f.social_handle}
-            </a>
-          )}
+          <SocialHandle platform={f.social_platform} handle={f.social_handle} />
           <span className="text-xs text-ink/40">{formatDate(f.created_at)}</span>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">

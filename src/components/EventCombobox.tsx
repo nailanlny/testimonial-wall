@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { EventItem } from "../lib/types";
+import { ChevronIcon, CloseIcon, SearchIcon } from "./icons";
 
 export const OTHER = "__other__";
 
@@ -75,9 +76,7 @@ export function EventCombobox({ events, value, otherText = "", onChange, allowOt
   return (
     <div ref={wrap} className="relative">
       <div className="relative">
-        <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" />
-        </svg>
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" />
         <input
           ref={input}
           id={inputId}
@@ -102,10 +101,10 @@ export function EventCombobox({ events, value, otherText = "", onChange, allowOt
             onClick={() => { onChange("", ""); setQ(""); input.current?.focus(); }}
             className="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-ink/50 hover:bg-ink/5 hover:text-ink"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <CloseIcon />
           </button>
         ) : (
-          <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          <ChevronIcon dir="down" className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" />
         )}
       </div>
 

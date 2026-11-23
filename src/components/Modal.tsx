@@ -24,9 +24,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         tabIndex={-1}
         className="relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-white shadow-2xl outline-none sm:max-w-lg sm:rounded-3xl"
       >
-        <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-ink/5 px-5 py-4">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} aria-label="Tutup" className="rounded-full p-2 text-stone-500 hover:bg-stone-100">
+          <button onClick={onClose} aria-label="Tutup" className="rounded-full p-2 text-ink/50 hover:bg-ink/5">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>

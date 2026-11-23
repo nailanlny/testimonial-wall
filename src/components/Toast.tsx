@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CloseIcon } from "./icons";
 
 const DURATION_MS = 5000;
 
@@ -81,7 +82,7 @@ export function useToast() {
           </button>
         )}
         <button aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white" onClick={close}>
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <CloseIcon />
         </button>
       </div>
     </div>

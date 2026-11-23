@@ -54,7 +54,33 @@ login admin bisa pakai email/password apa saja. Tombol "Reset data demo" ada di 
 - Foto dikompres di browser (maks 1280 px, ~0,5 MB) sebelum diunggah; foto mentah diterima sampai 10 MB.
 - Anti-spam ringan: honeypot + jeda 60 detik per browser.
 
+## Struktur kode
+
+```
+src/
+  main.tsx                 routing: / (publik) dan /admin
+  index.css                token warna (--color-ink, --color-paper) + utilitas btn/input/card
+  lib/
+    brand.ts               nama usaha, tagline, chip info, link sosmed
+    api.ts                 pilih Supabase atau data demo (lokal & preview Vercel)
+    supabaseApi.ts         akses data prod
+    demoApi.ts             data demo (cermin event prod + contoh) di localStorage
+    sources.tsx            pilihan "Tahu dari mana", platform username, ikon sosmed
+    types.ts, format.ts, photo.ts
+  components/              komponen bersama: FeedbackCard, FeedbackForm, EventCombobox,
+                           Modal, Stars, Toast, SocialHandle, DemoBanner, icons
+  pages/home/              HomePage + TopBar, Hero, EventCarousel, EmptyState
+  pages/admin/             AdminPage + Login, Dashboard, ModerationRow, EventManager
+supabase/schema.sql        skema DB (aman dijalankan ulang)
+```
+
+## Alur rilis
+
+- Kerjakan di branch `dev`; preview Vercel otomatis memakai data demo (prod tidak tersentuh).
+- Setelah dicek, gabungkan ke `main` = deploy production.
+- Perubahan skema: jalankan bagian baru `schema.sql` di Supabase prod **sebelum** merge.
+
 ## Mengubah tampilan
 
-- Warna utama: `src/index.css` (`--color-brand-*`).
-- Nama usaha & tagline: `src/pages/Home.tsx` (`BRAND`, `TAGLINE`).
+- Warna: `src/index.css` (`--color-ink`, `--color-paper`, `--color-brand-*`).
+- Nama usaha, tagline, chip info, sosmed: `src/lib/brand.ts`.

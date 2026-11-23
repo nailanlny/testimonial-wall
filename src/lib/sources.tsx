@@ -21,12 +21,12 @@ export const SOURCE_INFO: Record<Source, { label: string; color: string; icon: R
   },
   x: {
     label: "X (Twitter)",
-    color: "bg-stone-100 text-stone-800",
+    color: "bg-ink/5 text-ink/80",
     icon: <path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.17h1.7L7.4 4.74H5.57z" />,
   },
   threads: {
     label: "Threads",
-    color: "bg-stone-100 text-stone-800",
+    color: "bg-ink/5 text-ink/80",
     icon: (
       <g {...stroke}>
         <path d="M16.5 11.2c-.4-2.6-2-3.9-4.4-3.9-2.7 0-4.3 1.8-4.3 4.7s1.7 4.9 4.6 4.9c2.3 0 3.9-1.3 3.9-3.2 0-2-1.7-2.9-4-2.9-1.6 0-2.7.8-2.7 2 0 1.1.9 1.8 2.2 1.8 2.3 0 3.4-1.7 3.4-5" />
@@ -67,7 +67,7 @@ export const SOURCE_INFO: Record<Source, { label: string; color: string; icon: R
   },
   lainnya: {
     label: "Lainnya",
-    color: "bg-stone-100 text-stone-700",
+    color: "bg-ink/5 text-ink/70",
     icon: (
       <g {...stroke}>
         <circle cx="12" cy="12" r="9" />

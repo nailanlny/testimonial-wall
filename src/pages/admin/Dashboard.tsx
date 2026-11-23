@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EventCombobox } from "../../components/EventCombobox";
+import { SearchIcon } from "../../components/icons";
 import { useToast } from "../../components/Toast";
 import { api } from "../../lib/api";
 import { errorMessage } from "../../lib/format";
@@ -186,9 +187,7 @@ function ApprovedList({ items, events, render }: { items: Feedback[] | null; eve
     <>
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_16rem_auto]">
         <div className="relative">
-          <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" />
-          </svg>
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink/40" />
           <input className="input py-2 pl-10 text-sm" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, isi, atau username" aria-label="Cari testimoni" />
         </div>
         <EventCombobox id="filter-event" events={events} value={eventId} onChange={(v) => setEventId(v)} allowOther={false} placeholder="Semua event" compact />

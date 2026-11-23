@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { DemoBanner } from "../../components/DemoBanner";
+import { ExternalIcon } from "../../components/icons";
 import { BRAND } from "../../lib/brand";
 import { api } from "../../lib/api";
 import { resetDemo } from "../../lib/demoApi";
@@ -34,12 +36,10 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-dvh">
-      {api.mode === "demo" && (
-        <div className="bg-amber-100 px-4 py-2 text-center text-xs font-medium text-amber-900">
-          Mode demo: login dengan email dan password apa saja.{" "}
+      <DemoBanner>
+        Mode demo: login dengan email dan password apa saja.{" "}
           <button className="underline" onClick={() => { resetDemo(); location.reload(); }}>Reset data demo</button>
-        </div>
-      )}
+      </DemoBanner>
       <header className="border-b border-ink/10 bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="text-lg font-bold tracking-tight whitespace-nowrap">
@@ -48,7 +48,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-2">
             <a href="/" target="_blank" rel="noopener" className="btn-ghost px-3 py-1.5 whitespace-nowrap" aria-label="Lihat website" title="Lihat website">
               <span className="hidden sm:inline">Lihat website</span>
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+              <ExternalIcon />
             </a>
             {email && (
               <>
