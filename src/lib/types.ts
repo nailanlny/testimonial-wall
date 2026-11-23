@@ -5,6 +5,7 @@ export interface EventItem {
   name: string;
   is_active: boolean;
   sort_order: number;
+  cover_url: string | null;
 }
 
 export interface Feedback {
@@ -15,8 +16,10 @@ export interface Feedback {
   photo_url: string | null;
   event_id: string | null;
   event_name: string | null;
+  event_cover: string | null;
   event_other: string | null;
   event_detail: string | null;
+  source: string | null;
   status: Status;
   created_at: string;
 }
@@ -34,6 +37,7 @@ export interface NewFeedback {
   event_id: string | null;
   event_other: string | null;
   event_detail: string | null;
+  source: string | null;
 }
 
 export interface Api {
@@ -55,6 +59,8 @@ export interface Api {
   createEvent(name: string): Promise<EventItem>;
   updateEvent(id: string, patch: Partial<Pick<EventItem, "name" | "is_active" | "sort_order">>): Promise<void>;
   deleteEvent(id: string): Promise<void>;
+  /** Pasang/ganti cover (blob) atau hapus cover (null). */
+  setEventCover(ev: EventItem, cover: Blob | null): Promise<void>;
 }
 
 export class UserError extends Error {}

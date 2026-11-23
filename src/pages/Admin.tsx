@@ -4,6 +4,7 @@ import { FeedbackCard } from "../components/FeedbackCard";
 import { api } from "../lib/api";
 import { resetDemo } from "../lib/demoApi";
 import { errorMessage } from "../lib/format";
+import { compressPhoto } from "../lib/photo";
 import type { EventItem, Feedback } from "../lib/types";
 import { BRAND } from "./Home";
 
@@ -179,7 +180,7 @@ function FeedbackList({ status, events, onCount, onEventsChange }: {
     return <p className="card p-8 text-center text-stone-500">{status === "pending" ? "Tidak ada feedback yang menunggu dicek." : "Belum ada feedback yang tampil."}</p>;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
       {items.map((f) => (
         <FeedbackCard
           key={f.id}
@@ -268,6 +269,42 @@ function AdminActions({ f, events, onDone, onEventsChange }: {
   );
 }
 
+/** Thumbnail cover + menu kecil: pilih/ganti foto (dikompres ke 800 px) atau hapus cover. */
+function CoverPicker({ ev, disabled, onPick, onError }: {
+  ev: EventItem; disabled: boolean; onPick: (blob: Blob | null) => void; onError: (msg: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    try {
+      onPick(await compressPhoto(file, { maxPx: 800, maxMB: 0.3 }));
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="flex items-center gap-1.5">
+      <label className={`relative block h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-brand-100 ${disabled || busy ? "pointer-events-none opacity-60" : ""}`} title={ev.cover_url ? "Ganti cover" : "Pasang cover"}>
+        {ev.cover_url ? (
+          <img src={ev.cover_url} alt={`Cover ${ev.name}`} className="h-full w-full object-cover" />
+        ) : (
+          <span className="grid h-full w-full place-items-center text-center text-[10px] leading-tight font-semibold text-brand-700">+ Cover</span>
+        )}
+        {busy && <span className="absolute inset-0 grid place-items-center bg-white/70 text-[10px]">…</span>}
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={`Cover ${ev.name}`} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      {ev.cover_url && (
+        <button className="text-xs text-stone-400 underline hover:text-red-600" disabled={disabled} onClick={() => confirm(`Hapus cover ${ev.name}?`) && onPick(null)}>
+          hapus
+        </button>
+      )}
+    </div>
+  );
+}
+
 function EventManager({ events, reload }: { events: EventItem[]; reload: () => Promise<unknown> }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -331,6 +368,7 @@ function EventManager({ events, reload }: { events: EventItem[]; reload: () => P
               <button className="px-1 text-stone-400 hover:text-ink disabled:opacity-30" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label={`Naikkan ${ev.name}`}>▲</button>
               <button className="px-1 text-stone-400 hover:text-ink disabled:opacity-30" disabled={busy || i === events.length - 1} onClick={() => move(i, 1)} aria-label={`Turunkan ${ev.name}`}>▼</button>
             </div>
+            <CoverPicker ev={ev} disabled={busy} onPick={(blob) => run(() => api.setEventCover(ev, blob))} onError={setError} />
             {editing?.id === ev.id ? (
               <form onSubmit={saveEdit} className="flex flex-1 gap-2">
                 <input className="input py-1.5" value={editing.name} onChange={(e) => setEditing({ id: ev.id, name: e.target.value })} maxLength={80} autoFocus aria-label="Nama event" />

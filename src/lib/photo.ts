@@ -11,11 +11,11 @@ export function checkPhoto(file: File) {
 }
 
 /** Kecilkan foto di browser sebelum diunggah: lebar/tinggi maks 1280 px, JPEG, target ~0,5 MB. */
-export async function compressPhoto(file: File): Promise<Blob> {
+export async function compressPhoto(file: File, opts: { maxPx?: number; maxMB?: number } = {}): Promise<Blob> {
   checkPhoto(file);
   const out = await imageCompression(file, {
-    maxSizeMB: 0.5,
-    maxWidthOrHeight: 1280,
+    maxSizeMB: opts.maxMB ?? 0.5,
+    maxWidthOrHeight: opts.maxPx ?? 1280,
     useWebWorker: true,
     fileType: "image/jpeg",
     initialQuality: 0.8,

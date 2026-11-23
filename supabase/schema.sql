@@ -37,6 +37,8 @@ create table if not exists public.events (
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+alter table public.events add column if not exists cover_url text
+  check (cover_url is null or char_length(cover_url) <= 500);
 alter table public.events enable row level security;
 
 drop policy if exists "events: semua boleh baca" on public.events;
@@ -177,6 +179,12 @@ create policy "feedback-photos: upload" on storage.objects
   for insert to anon, authenticated
   with check (bucket_id = 'feedback-photos' and (storage.foldername(name))[1] = 'public');
 
+-- Cover artis: hanya admin yang boleh upload ke folder covers/.
+drop policy if exists "feedback-photos: admin upload cover" on storage.objects;
+create policy "feedback-photos: admin upload cover" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'feedback-photos' and (storage.foldername(name))[1] = 'covers' and public.is_admin());
+
 -- Admin boleh menghapus foto (dipakai saat feedback dihapus).
 drop policy if exists "feedback-photos: admin hapus" on storage.objects;
 create policy "feedback-photos: admin hapus" on storage.objects
@@ -196,3 +204,11 @@ on conflict (name) do nothing;
 -- insert into public.admins (user_id)
 -- select id from auth.users where email = 'EMAIL_KAMU@contoh.com'
 -- on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- "Tahu thriftbynda dari mana?" (ditambahkan 23 Nov 2026; aman dijalankan ulang)
+-- ---------------------------------------------------------------------------
+alter table public.feedback add column if not exists source text;
+alter table public.feedback drop constraint if exists feedback_source_check;
+alter table public.feedback add constraint feedback_source_check
+  check (source is null or source in ('instagram', 'x', 'threads', 'tiktok', 'facebook', 'whatsapp', 'teman', 'lainnya'));

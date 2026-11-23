@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/format";
 import { checkPhoto, compressPhoto, RAW_MAX_MB } from "../lib/photo";
+import { SOURCES, SOURCE_INFO, SourceIcon, type Source } from "../lib/sources";
 import type { EventItem } from "../lib/types";
 import { StarInput } from "./Stars";
 
@@ -19,6 +20,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
   const [eventSel, setEventSel] = useState("");
   const [eventOther, setEventOther] = useState("");
   const [eventDetail, setEventDetail] = useState("");
+  const [source, setSource] = useState<Source | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
@@ -87,6 +89,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
           event_id: eventSel && eventSel !== OTHER ? eventSel : null,
           event_other: eventSel === OTHER ? eventOther.trim() || null : null,
           event_detail: eventDetail.trim() || null,
+          source,
         },
         blob,
       );
@@ -148,6 +151,29 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
           <input className="input mt-2" value={eventDetail} onChange={(e) => setEventDetail(e.target.value)} maxLength={80} placeholder="Detail, mis. Jakarta 2026 (opsional)" aria-label="Detail event" />
         )}
       </div>
+
+      <fieldset>
+        <legend className="label">Tahu thriftbynda dari mana? <span className="font-normal text-stone-500">(opsional)</span></legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {SOURCES.map((s) => {
+            const on = source === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setSource(on ? null : s)}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium transition ${
+                  on ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600" : "border-stone-200 text-stone-700 hover:border-brand-300"
+                }`}
+              >
+                <SourceIcon source={s} className="h-4 w-4 shrink-0" />
+                <span className="truncate">{SOURCE_INFO[s].label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div>
         <label htmlFor="fb-msg" className="label">Feedback <span className="text-red-600">*</span></label>

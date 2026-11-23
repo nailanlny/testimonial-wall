@@ -85,10 +85,10 @@ export default function Home() {
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {chips.length > 0 && (
-          <nav aria-label="Filter artis" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            <Chip active={filter === null} onClick={() => setFilter(null)} label="Semua" count={stats?.total} />
+          <nav aria-label="Filter artis" className="-mx-4 mb-8 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+            <CoverTile active={filter === null} onClick={() => setFilter(null)} label="Semua" count={stats?.total} cover={null} />
             {chips.map((e) => (
-              <Chip key={e.id} active={filter === e.id} onClick={() => setFilter(e.id)} label={e.name} count={stats?.perEvent[e.id]} />
+              <CoverTile key={e.id} active={filter === e.id} onClick={() => setFilter(e.id)} label={e.name} count={stats?.perEvent[e.id]} cover={e.cover_url} />
             ))}
           </nav>
         )}
@@ -108,10 +108,10 @@ export default function Home() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
           {items.map((f) => <FeedbackCard key={f.id} f={f} />)}
           {loading && items.length === 0 && Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="card h-44 animate-pulse bg-stone-100" />
+            <div key={i} className="card mb-4 h-44 break-inside-avoid animate-pulse bg-stone-100" />
           ))}
         </div>
 
@@ -144,17 +144,29 @@ export default function Home() {
   );
 }
 
-function Chip({ active, onClick, label, count }: { active: boolean; onClick: () => void; label: string; count?: number }) {
+/** Kartu filter artis: cover (atau inisial di atas gradasi kalau belum ada cover), nama, jumlah ulasan. */
+function CoverTile({ active, onClick, label, count, cover }: {
+  active: boolean; onClick: () => void; label: string; count?: number; cover: string | null;
+}) {
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-        active ? "border-brand-700 bg-brand-700 text-white" : "border-stone-300 bg-white text-ink hover:border-brand-300"
+      className={`group relative h-36 w-28 shrink-0 snap-start overflow-hidden rounded-2xl text-left transition sm:h-40 sm:w-32 ${
+        active ? "ring-3 ring-brand-600 ring-offset-2 ring-offset-paper" : "opacity-90 hover:opacity-100"
       }`}
     >
-      {label}
-      {count !== undefined && <span className={`ml-1.5 ${active ? "text-brand-100" : "text-stone-400"}`}>{count}</span>}
+      {cover ? (
+        <img src={cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+      ) : (
+        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-brand-600 to-brand-900 text-4xl font-extrabold text-white/80">
+          {label === "Semua" ? "★" : label.charAt(0).toUpperCase()}
+        </div>
+      )}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pt-8 pb-2.5 text-white">
+        <p className="line-clamp-2 text-sm leading-tight font-bold">{label}</p>
+        {count !== undefined && <p className="text-xs text-white/75">{count} ulasan</p>}
+      </div>
     </button>
   );
 }
