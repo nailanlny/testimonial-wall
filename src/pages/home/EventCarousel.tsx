@@ -83,10 +83,10 @@ function Fade({ side, visible }: { side: "left" | "right"; visible: boolean }) {
   return <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 ${pos} from-paper to-transparent transition-opacity ${visible ? "opacity-100" : "opacity-0"}`} />;
 }
 
-/** Kartu event: cover 4:5 (seperti post Instagram), nama & jumlah ulasan di bawah supaya teks poster tidak tertimpa. */
+/** Kartu event: cover 4:5 (judul sudah ada di poster), di bawahnya cukup jumlah ulasan. Nama lengkap di tooltip & chip filter. */
 function CoverTile({ ev, count, active, onClick }: { ev: EventItem; count: number; active: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} aria-pressed={active} role="listitem" className="group w-32 shrink-0 snap-start text-left sm:w-40">
+    <button onClick={onClick} aria-pressed={active} aria-label={ev.name} title={ev.name} role="listitem" className="group w-32 shrink-0 snap-start text-left sm:w-40">
       <div className={`relative aspect-[4/5] overflow-hidden rounded-2xl bg-ink transition ${active ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : "opacity-90 group-hover:opacity-100"}`}>
         {ev.cover_url ? (
           <img src={ev.cover_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
@@ -96,8 +96,7 @@ function CoverTile({ ev, count, active, onClick }: { ev: EventItem; count: numbe
           </div>
         )}
       </div>
-      <p className={`mt-2 line-clamp-1 text-sm leading-tight ${active ? "font-semibold text-ink" : "font-medium text-ink/80"}`}>{ev.name}</p>
-      <p className="text-xs text-ink/50">{count > 0 ? `${count} ulasan` : "Belum ada ulasan"}</p>
+      <p className={`mt-2 text-xs ${active ? "font-semibold text-ink" : "text-ink/50"}`}>{count > 0 ? `${count} ulasan` : "Belum ada ulasan"}</p>
     </button>
   );
 }
