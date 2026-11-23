@@ -243,6 +243,7 @@ export function FeedbackForm({ events, onDone }: { events: EventItem[]; onDone: 
           </label>
         )}
         {err("photo")}
+        <p className="mt-1.5 text-xs text-ink/50">Jangan unggah foto QR/barcode tiket yang belum dipakai, supaya tiketmu aman.</p>
       </div>
 
       {/* Honeypot: tidak terlihat oleh manusia, biasanya diisi bot */}

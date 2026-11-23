@@ -17,7 +17,7 @@ export function EmptyState({ filtered, onWrite, onShowAll }: { filtered: boolean
         <>
           <p className="text-xl font-bold">Jadilah yang pertama!</p>
           <p className="mx-auto mt-2 max-w-md text-ink/50">
-            Testimoni pelanggan {BRAND} akan muncul di sini. Pernah pakai jasa kami? Bagikan ceritamu, termasuk foto e-ticket atau momen konsernya.
+            Testimoni pelanggan {BRAND} akan muncul di sini. Pernah pakai jasa kami? Bagikan ceritamu, boleh juga dengan foto wristband atau momen konsernya.
           </p>
         </>
       )}
