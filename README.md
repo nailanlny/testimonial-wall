@@ -18,7 +18,7 @@ Built in November 2026 · React + TypeScript · Supabase · Vercel · runs on fr
 ## Why this exists
 
 Small sellers on Instagram, X, or TikTok live on trust, but their proof is scattered: screenshots
-in DMs, story highlights that expire, and comments that get buried. New buyers ask "is this legit?"
+in DMs, story highlights that expire, and comments that get buried. New buyers keep asking *"kak, bukan scammer kan? 🥺"* ("you're not a scammer, right?")
 and the owner answers by sending the same screenshots again and again.
 
 This project gives a business **one link** that answers that question, plus a review flow that
