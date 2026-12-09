@@ -31,6 +31,18 @@ is easy for customers and safe for the owner.
 3. **Owner stays in control:** nothing is public until it is approved.
 4. **Zero running cost:** fits in the free tiers of Supabase and Vercel.
 
+## What makes it work
+
+- **Organic proof.** Every review is written by the customer, not copied or curated from DMs by
+  the seller, so it reads as genuine.
+- **A post-sale touchpoint.** The review link gives buyers a reason to come back after the sale
+  and tell the seller how it went, good or bad.
+- **Evidence, not just words.** Customers can attach a photo from the event (wristband, venue,
+  the ticket in hand).
+- **Visible source.** Each review shows where the buyer found the seller (Instagram, X, Threads, TikTok,
+  WhatsApp, a friend) and can link to their social profile, so others can check they are real.
+- **Anonymous if they want.** No account, email, or phone number needed; a nickname is enough.
+
 ## How it works
 
 **Categories** group the reviews. For thriftbynda a category is a concert (e.g. *Coldplay Jakarta*);
