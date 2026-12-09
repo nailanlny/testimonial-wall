@@ -1,86 +1,144 @@
-# thriftbynda - Testimoni Pelanggan
+# Testimonial Wall
 
-Website testimoni/feedback untuk jasa ticketing thriftbynda.
+A free, ready-to-deploy testimonial site for small businesses that sell through social media.
+Customers leave a review in under a minute, the owner approves it, and every approved review lives
+on one shareable page, grouped by category.
 
-- `/` publik: daftar testimoni yang sudah di-approve, filter per artis/event, tombol **Tulis Feedback**.
-- `/admin`: login admin, tab **Pending** (Approve/Hapus), **Tampil** (Sembunyikan/Hapus), **Event** (kelola daftar artis).
+**Live example:** [thriftbynda](https://thriftbynda-feedback.vercel.app), a concert ticketing service
+(the project started as a site for this friend's business).
 
-Stack: Vite + React + TypeScript + Tailwind CSS v4, Supabase (DB, Auth, Storage), deploy ke Vercel.
+Built in November 2026 · React + TypeScript · Supabase · Vercel · runs on free tiers.
 
-## Jalankan di lokal
+| Public page | Mobile | Admin |
+|---|---|---|
+| ![Public page](docs/screenshots/home-desktop.png) | ![Mobile](docs/screenshots/home-mobile.png) | ![Admin moderation](docs/screenshots/admin-dashboard.png) |
 
-```powershell
+---
+
+## Why this exists
+
+Small sellers on Instagram, X, or TikTok live on trust, but their proof is scattered: screenshots
+in DMs, story highlights that expire, and comments that get buried. New buyers ask "is this legit?"
+and the owner answers by sending the same screenshots again and again.
+
+This project gives a business **one link** that answers that question, plus a review flow that
+is easy for customers and safe for the owner.
+
+## Goals
+
+1. **Build trust fast:** a buyer can see real reviews for the exact category they care about.
+2. **Low effort for customers:** no account, mobile-first form, optional photo.
+3. **Owner stays in control:** nothing is public until it is approved.
+4. **Zero running cost:** fits in the free tiers of Supabase and Vercel.
+
+## How it works
+
+**Categories** group the reviews. For thriftbynda a category is a concert (e.g. *Coldplay Jakarta*);
+for another business it could be a product, a service, or a branch. Each category has a 4:5 cover
+image and a review count.
+
+**Customer page (`/`)**
+- Browse categories (carousel on mobile, sidebar on desktop) and filter reviews by one of them.
+- Sort by newest, highest rating, or reviews with photos.
+- Write a review: name, rating, story, category (searchable, or type a new one), optional photo,
+  optional social handle, and "how did you hear about us".
+
+**Admin page (`/admin`)**
+- **Pending:** approve or delete new reviews; fix the category before approving.
+- **Published:** search, filter, hide, or delete, with undo.
+- **Categories:** add, reorder, upload covers, and turn a customer-typed category into an official one.
+
+## Product decisions
+
+- **Moderation by default.** One fake or abusive review hurts a trust page more than ten missing ones.
+- **No sign-up for reviewers.** A honeypot field and a per-browser cooldown stop casual spam
+  without adding friction.
+- **Protect customers.** The photo hint asks for a venue or wristband photo and warns against
+  uploading unused ticket QR codes.
+- **Content first.** Review cards show the story and rating, not decoration.
+- **Safe previews.** Preview deployments run on demo data, so testing never touches real reviews.
+
+## Tech overview
+
+```
+Browser (React + Vite + Tailwind)
+   │  public: read approved reviews, submit review, upload photo
+   │  admin:  login, moderate, manage categories
+   ▼
+Supabase: Postgres + Auth + Storage
+   - Row Level Security on every table
+   - triggers force new reviews to "pending" and only allow photos from the app's bucket
+   - admin = row in a private `admins` table (not readable from the browser)
+Vercel: static hosting + a daily cron that keeps the free Supabase project awake
+```
+
+- Photos are resized in the browser (max 1280 px, about 0.5 MB) before upload.
+- No backend server to maintain: security is enforced in the database.
+- Without environment variables the app runs in **demo mode** with sample data in `localStorage`.
+
+## Use it for your business (free)
+
+You need free accounts on [GitHub](https://github.com), [Supabase](https://supabase.com),
+and [Vercel](https://vercel.com).
+
+**1. Try it locally (demo mode)**
+
+```bash
 npm install
 npm run dev
 ```
 
-Buka http://localhost:5173 dan http://localhost:5173/admin.
+Open http://localhost:5173 and http://localhost:5173/admin (any email/password works in demo mode).
 
-Tanpa `.env`, aplikasi berjalan dalam **mode demo**: data contoh disimpan di browser (localStorage),
-login admin bisa pakai email/password apa saja. Tombol "Reset data demo" ada di `/admin`.
+**2. Set up Supabase (free plan)**
 
-## Sambungkan ke Supabase
-
-1. Buat project di https://supabase.com.
-2. SQL Editor → tempel isi [`supabase/schema.sql`](supabase/schema.sql) → Run.
-3. Authentication → Sign In / Providers → matikan **Allow new users to sign up**.
-4. Authentication → Users → **Add user** (email + password kamu, centang auto confirm).
-5. SQL Editor → jalankan (ganti emailnya):
+1. Create a new project.
+2. SQL Editor: paste [`supabase/schema.sql`](supabase/schema.sql) and run it.
+3. Authentication → Sign In / Providers: turn off **Allow new users to sign up**.
+4. Authentication → Users → **Add user** with your email and password (auto confirm).
+5. Make yourself admin in the SQL Editor:
    ```sql
    insert into public.admins (user_id)
-   select id from auth.users where email = 'EMAIL_KAMU@contoh.com'
+   select id from auth.users where email = 'you@example.com'
    on conflict do nothing;
    ```
-6. Salin `.env.example` menjadi `.env`, isi dari Project Settings → API:
+6. Copy `.env.example` to `.env` and fill in the values from Project Settings → API:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
    VITE_SUPABASE_ANON_KEY=eyJ...
    ```
-7. `npm run dev` lagi: banner mode demo hilang.
 
-## Deploy ke Vercel
+**3. Deploy on Vercel (free plan)**
 
-1. Push repo ke GitHub.
-2. Vercel → Add New Project → import repo (framework: Vite, otomatis).
-3. Environment Variables: `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
-4. Deploy. `vercel.json` sudah mengarahkan semua path ke `index.html`, jadi `/admin` aman di-refresh.
+1. Fork this repo, then in Vercel: **Add New Project** → import your fork (framework: Vite).
+2. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Add `CRON_SECRET` (any random string) to protect the keep-alive endpoint.
+4. Deploy. Your site is live at `your-project.vercel.app`.
 
-## Keamanan (ringkas)
+**4. Make it yours**
 
-- RLS aktif di semua tabel. Pengunjung hanya bisa INSERT feedback dan membaca yang `approved`.
-- Trigger memaksa feedback dari pengunjung berstatus `pending`, event harus aktif, dan foto harus dari bucket sendiri.
-- Admin = user yang ada di tabel `admins` (tidak bisa dibaca/ditulis dari browser).
-- Bucket `feedback-photos`: publik untuk dibaca, upload hanya ke `public/`, maks 2 MB, jpg/png/webp. Hapus hanya admin.
-- Foto dikompres di browser (maks 1280 px, ~0,5 MB) sebelum diunggah; foto mentah diterima sampai 10 MB.
-- Anti-spam ringan: honeypot + jeda 60 detik per browser.
+- Business name, tagline, info chips, social links: [`src/lib/brand.ts`](src/lib/brand.ts)
+- Colors: [`src/index.css`](src/index.css) (`--color-ink`, `--color-paper`, `--color-brand-*`)
+- Page title and preview text: [`index.html`](index.html)
+- Categories and covers: from the admin page, no code needed
 
-## Struktur kode
+> The interface text is in Indonesian, matching the first business that uses it.
+
+## Project structure
 
 ```
 src/
-  main.tsx                 routing: / (publik) dan /admin
-  index.css                token warna (--color-ink, --color-paper) + utilitas btn/input/card
-  lib/
-    brand.ts               nama usaha, tagline, chip info, link sosmed
-    api.ts                 pilih Supabase atau data demo (lokal & preview Vercel)
-    supabaseApi.ts         akses data prod
-    demoApi.ts             data demo (cermin event prod + contoh) di localStorage
-    sources.tsx            pilihan "Tahu dari mana", platform username, ikon sosmed
-    types.ts, format.ts, photo.ts
-  components/              komponen bersama: FeedbackCard, FeedbackForm, EventCombobox,
-                           Modal, Stars, Toast, SocialHandle, DemoBanner, icons
-  pages/home/              HomePage + TopBar, Hero, EventCarousel, EmptyState
-  pages/admin/             AdminPage + Login, Dashboard, ModerationRow, EventManager
-supabase/schema.sql        skema DB (aman dijalankan ulang)
+  lib/            brand config, data layer (Supabase or demo), types, photo resize
+  components/     review card, review form, category picker, modal, toast, icons
+  pages/home/     public page
+  pages/admin/    login and moderation dashboard
+supabase/schema.sql   database, security rules, storage bucket (safe to re-run)
+api/keepalive.js      daily ping so the free Supabase project is not paused
 ```
 
-## Alur rilis
+## Roadmap
 
-- Kerjakan di branch `dev`; preview Vercel otomatis memakai data demo (prod tidak tersentuh).
-- Setelah dicek, gabungkan ke `main` = deploy production.
-- Perubahan skema: jalankan bagian baru `schema.sql` di Supabase prod **sebelum** merge.
-
-## Mengubah tampilan
-
-- Warna: `src/index.css` (`--color-ink`, `--color-paper`, `--color-brand-*`).
-- Nama usaha, tagline, chip info, sosmed: `src/lib/brand.ts`.
+- Owner replies shown under a review
+- Monthly summary: reviews per category and average rating
+- Share a single review as an image for Instagram stories
+- English interface option
